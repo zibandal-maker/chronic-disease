@@ -3,6 +3,12 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/:path((?!google860d075650487ad0\\.html$).*)",
+      "has": [{ "type": "host", "value": "chronic-disease-dun.vercel.app" }],
+      "destination": "https://cdguide.kr/:path",
+      "permanent": true
+    },
     { "source": "/guides/af", "destination": "/guides/arrhythmia", "permanent": true },
     { "source": "/guides/derm", "destination": "/guides/skin", "permanent": true },
     { "source": "/guides/infection", "destination": "/guides/antimicrobial", "permanent": true }
