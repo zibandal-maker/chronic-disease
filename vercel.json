@@ -4,7 +4,7 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path((?!google860d075650487ad0\\.html$).*)",
+      "source": "/:path((?!google860d075650487ad0(?:\\.html)?$).*)",
       "has": [{ "type": "host", "value": "chronic-disease-dun.vercel.app" }],
       "destination": "https://cdguide.kr/:path",
       "permanent": true
