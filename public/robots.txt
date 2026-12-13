@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chronic-disease-dun.vercel.app/sitemap.xml
+Sitemap: https://cdguide.kr/sitemap.xml
