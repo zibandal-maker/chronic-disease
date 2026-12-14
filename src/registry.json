@@ -4,8 +4,8 @@
     "subtitle": "한국 가이드라인 · 심평원 급여 기준 · 임상 계산 — 조언자 도구",
     "owner": "안산 단원병원 7내과",
     "author": {
-      "type": "Organization",
-      "name": "안산 단원병원 7내과"
+      "type": "Person",
+      "name": "박형도"
     },
     "author_note": "가이드 하단 작성자 표시·JSON-LD author의 단일 소스. 개인 표시 예: {\"type\":\"Person\",\"name\":\"이름\",\"jobTitle\":\"직함\",\"affiliation\":\"소속\"}",
     "version": "portal-1.1",
