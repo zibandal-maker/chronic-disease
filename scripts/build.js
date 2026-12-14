@@ -268,6 +268,7 @@ function headerSnippet(g) {
   #portal-hdr .ph-emoji{font-size:17px;line-height:1;}
   #portal-hdr .ph-title{font-size:14.5px;font-weight:700;color:#16202b;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;}
+  #portal-hdr h1.ph-title{margin:0;padding:0;line-height:inherit;min-width:0;}
   #portal-hdr .ph-tag{font-size:11px;font-weight:600;color:#5a6a78;background:#eef1f4;
     padding:2px 7px;border-radius:999px;white-space:nowrap;}
   #portal-hdr .ph-accent{width:3px;height:18px;border-radius:2px;background:${g.accent};flex:0 0 auto;}
@@ -399,7 +400,7 @@ function promoteNoscript(html, g) {
   const inner = m[1].replace(/(\s)id="([^"]+)"/g, (a, sp, id) => {
     seen[id] = (seen[id] || 0) + 1;                       // 소스 블록 내 중복 id(dialysis concept-*) 방지
     return `${sp}id="seo-${id}${seen[id] > 1 ? '-' + seen[id] : ''}"`;
-  });
+  }).replace(/<h1(?=[\s>])/gi, '<h2').replace(/<\/h1\s*>/gi, '</h2>'); // V3: 요약 블록은 h1 금지(페이지당 h1 하나)
   html = html.slice(0, m.index) + html.slice(m.index + m[0].length);
   const block = `${SUM_MARK}
 <style>
@@ -421,11 +422,153 @@ ${SUM_END}`;
   return html.slice(0, idx) + block + '\n' + html.slice(idx);
 }
 
+// ── 작성자·내용 업데이트일 표시 V1 (2026-12-14) — 출력본에만 적용, guides_src 무손상 ──
+// 단일 소스: registry meta.author(작성자) · guides[].contentUpdated(내용이 마지막으로 바뀐 날) · guides[].reviewed(선택, 실제 검토일).
+// 화면에 보이는 문구와 JSON-LD(author·dateModified·lastReviewed)를 같은 값으로 맞춘다.
+// lastReviewed는 reviewed가 있을 때만 넣는다(화면에 안 보이는 옛 lastReviewed 값은 출력본에서 제거).
+const META_MARK = '<!--GUIDE_META_V1-->', META_END = '<!--/GUIDE_META_V1-->';
+const AUTHOR = (REG.meta || {}).author || null;
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+const korDate = s => { const [y, mo, d] = s.split('-').map(Number); return `${y}년 ${mo}월 ${d}일`; };
+
+function authorLabel(a) {
+  if (!a || !a.name) return '';
+  const extra = [a.jobTitle, a.affiliation].filter(Boolean).join(', ');
+  return extra ? `${a.name} (${extra})` : a.name;
+}
+function authorLd(a) {
+  if (!a || !a.name) return null;
+  if (a.type === 'Person') {
+    const p = { '@type': 'Person', name: a.name };
+    if (a.jobTitle) p.jobTitle = a.jobTitle;
+    if (a.affiliation) p.affiliation = { '@type': 'Organization', name: a.affiliation };
+    if (a.url) p.url = a.url;
+    return p;
+  }
+  const o = { '@type': 'Organization', name: a.name };
+  if (a.url) o.url = a.url;
+  return o;
+}
+
+function guideMetaBlock(g) {
+  const who = authorLabel(AUTHOR);
+  const parts = [];
+  if (who) parts.push(`<span><b>작성</b> ${esc(who)}</span>`);
+  if (isDate(g.contentUpdated)) parts.push(`<span><b>내용 업데이트</b> <time datetime="${g.contentUpdated}">${korDate(g.contentUpdated)}</time></span>`);
+  if (isDate(g.reviewed)) parts.push(`<span><b>최종 검토</b> <time datetime="${g.reviewed}">${korDate(g.reviewed)}</time></span>`);
+  if (!parts.length) return '';
+  return `${META_MARK}
+<style>
+#guide-meta{max-width:960px;margin:28px auto 0;padding:12px 16px;box-sizing:border-box;border-top:1px solid rgba(20,40,60,.12);
+  font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#33414d;font-size:12.5px;line-height:1.6;}
+#guide-meta .gm-row{display:flex;flex-wrap:wrap;gap:4px 16px;}
+#guide-meta b{font-weight:700;color:#1a2530;margin-right:4px;}
+#guide-meta .gm-basis{margin:4px 0 0;color:#5a6a78;}
+</style>
+<aside id="guide-meta" aria-label="가이드 정보">
+<div class="gm-row">${parts.join('')}</div>
+${g.guideline ? `<p class="gm-basis">근거: ${esc(g.guideline)}</p>\n` : ''}</aside>
+${META_END}`;
+}
+
+function injectGuideMeta(html, g) {
+  const a = html.indexOf(META_MARK), b = html.indexOf(META_END);
+  if (a > -1 && b > a) html = html.slice(0, a) + html.slice(b + META_END.length);
+  const block = guideMetaBlock(g);
+  if (!block) return html;
+  const idx = html.toLowerCase().lastIndexOf('</body>');
+  if (idx < 0) return html;
+  return html.slice(0, idx) + block + '\n' + html.slice(idx);
+}
+
+function fixJsonLdMeta(html, g) {
+  const au = authorLd(AUTHOR);
+  let done = false;
+  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (all, body) => {
+    if (done) return all;
+    let d; try { d = JSON.parse(body); } catch (e) { return all; }
+    const isPage = o => o && typeof o === 'object' && [].concat(o['@type'] || []).includes('MedicalWebPage');
+    const nodes = Array.isArray(d) ? d : (d['@graph'] || [d]);
+    const page = nodes.find(isPage);
+    if (!page) return all;
+    if (au) page.author = au; else delete page.author;
+    if (isDate(g.contentUpdated)) page.dateModified = g.contentUpdated; else delete page.dateModified;
+    if (isDate(g.reviewed)) {
+      page.lastReviewed = g.reviewed;
+      if (au) page.reviewedBy = au;
+    } else { delete page.lastReviewed; delete page.reviewedBy; }
+    done = true;
+    const pretty = /\n/.test(body.trim()); // 원래 줄바꿈 서식이면 유지
+    const out = JSON.stringify(d, null, pretty ? 2 : 0).replace(/</g, '\\u003c');
+    return '<script type="application/ld+json">' + (pretty ? '\n' + out + '\n' : out) + '</script>';
+  });
+}
+
+// ── h1 정리 V1 (2026-12-14) — 렌더된 화면에 h1이 정확히 하나 ──
+// (1) 마크업(스크립트·스타일 밖)에 h1이 여러 개 → 첫 번째만 두고 나머지는 h2[data-h1-demoted]로 바꾸고,
+//     그 h1을 꾸미던 CSS 규칙을 같은 자리에 복제해 모양은 그대로 둔다. (예: 간질환 셸 + 질환별 패널 3개)
+// (2) 마크업에도 스크립트(화면을 그리는 JS)에도 h1이 없으면 → 주입 헤더의 제목(span.ph-title)을 h1로.
+// 스크립트가 innerHTML로 한 번에 한 화면만 그리는 h1(류마티스 등)은 손대지 않는다.
+function splitByCode(html) {
+  const re = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+  const parts = []; let last = 0, m;
+  while ((m = re.exec(html))) {
+    if (m.index > last) parts.push({ code: false, s: html.slice(last, m.index) });
+    parts.push({ code: true, tag: m[1].toLowerCase(), s: m[0] });
+    last = re.lastIndex;
+  }
+  if (last < html.length) parts.push({ code: false, s: html.slice(last) });
+  return parts;
+}
+
+function fixHeadings(html) {
+  const parts = splitByCode(html);
+  const markupH1 = parts.filter(p => !p.code).reduce((n, p) => n + (p.s.match(/<h1(?=[\s>])/gi) || []).length, 0);
+  const scriptH1 = parts.filter(p => p.code && p.tag === 'script')
+    .reduce((n, p) => n + (p.s.match(/<h1(?=[\s>])|createElement\(\s*["']h1["']/gi) || []).length, 0);
+
+  if (markupH1 === 0 && scriptH1 === 0) {
+    return html.replace(/<span class="ph-title">([\s\S]*?)<\/span>/, '<h1 class="ph-title">$1</h1>');
+  }
+  if (markupH1 <= 1) return html;
+
+  let seen = 0, open = false;
+  for (const p of parts) {
+    if (p.code) continue;
+    p.s = p.s.replace(/<h1(?=[\s>])|<\/h1\s*>/gi, t => {
+      if (t[1] !== '/') { seen++; if (seen === 1) return t; open = true; return '<h2 data-h1-demoted'; }
+      if (open) { open = false; return '</h2>'; }
+      return t;
+    });
+  }
+  const cloneRule = css => css.replace(/([^{}]+)\{([^{}]*)\}/g, (all, sel, decl) => {
+    if (/^\s*@/.test(sel)) return all;
+    const hits = sel.split(',').filter(s => !s.includes('#portal-hdr') && /(^|[\s>+~(])h1(?![\w-])/.test(s));
+    if (!hits.length) return all;
+    const cloned = hits.map(s => s.replace(/(^|[\s>+~(])h1(?![\w-])/g, '$1h2[data-h1-demoted]').trim()).join(',');
+    return `${all}\n${cloned}{${decl}}`;
+  });
+  for (const p of parts) {
+    if (p.code && p.tag === 'style') {
+      p.s = p.s.replace(/^(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)$/i, (a, o, css, c) => o + cloneRule(css) + c);
+    }
+  }
+  let out = parts.map(p => p.s).join('');
+  // h1 기본 크기·여백 흉내(특정도 0 — 페이지 규칙이 있으면 그쪽이 이김)
+  const base = '<style>:where(h2[data-h1-demoted]){font-size:2em;margin:.67em 0;}</style>\n';
+  const hs = out.search(/<head[^>]*>/i);
+  if (hs > -1) { const e = out.indexOf('>', hs) + 1; out = out.slice(0, e) + '\n' + base + out.slice(e); }
+  return out;
+}
+
 function seoPostProcess(html, g) {
   html = fixCanonical(html, g);
   html = fixJsonLdTypes(html);
+  html = fixJsonLdMeta(html, g);   // 작성자·dateModified·lastReviewed (화면 표시와 같은 값)
+  html = injectGuideMeta(html, g); // 본문 끝: 작성자·내용 업데이트일 (요약·관련 가이드 위)
   html = promoteNoscript(html, g); // V2: noscript → <details> (관련 가이드 위)
   html = injectRelated(html, g);
+  html = fixHeadings(html);        // 페이지당 h1 하나
   return html;
 }
 
@@ -508,13 +651,14 @@ console.log(`✓ 대시보드      → index.html`);
 // ── sitemap.xml 생성 (index + 내부 가이드만; 외부 링크는 제외) ──
 const urls = [
   { loc: SITE + '/', priority: '1.0' },
-  ...REG.guides.filter(g => !g.external).map(g => ({ loc: SITE + '/guides/' + g.out.replace(/\.html$/, ''), priority: '0.8' }))
+  ...REG.guides.filter(g => !g.external).map(g => ({ loc: SITE + '/guides/' + g.out.replace(/\.html$/, ''), priority: '0.8',
+    lastmod: [g.contentUpdated, g.reviewed].filter(isDate).sort().pop() })) // 내용이 바뀐 날(없으면 빌드일)
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>
     <loc>${u.loc}</loc>
-    <lastmod>${buildDate}</lastmod>
+    <lastmod>${u.lastmod || buildDate}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join('\n')}
