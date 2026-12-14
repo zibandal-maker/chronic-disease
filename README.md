@@ -76,6 +76,16 @@ push 즉시 Vercel이 자동 재빌드·재배포(약 30초). **나머지 8개 �
 
 ---
 
+## 작성자·업데이트일 표시 (가이드 하단)
+
+빌드가 각 가이드 본문 끝에 "작성 · 내용 업데이트 · (최종 검토) · 근거" 한 줄을 넣고, 같은 값을 JSON-LD(author·dateModified·lastReviewed)에 맞춘다.
+- 작성자: `src/registry.json`의 `meta.author` 하나만 고치면 전 가이드에 반영.
+- 내용 업데이트일: `guides[].contentUpdated` (YYYY-MM-DD). **가이드 내용을 고쳐 올릴 때 이 날짜도 같이 바꾼다.** sitemap lastmod에도 쓰인다.
+- 최종 검토일(선택): `guides[].reviewed`. 실제로 다시 검토를 마친 날만 적는다. 있으면 화면에 "최종 검토"로, JSON-LD에 lastReviewed로 나간다.
+- h1: 빌드가 페이지마다 h1이 하나가 되게 정리한다(여러 개면 첫 번째만 남기고 모양은 유지한 h2로, 없으면 상단 헤더 제목을 h1로).
+
+---
+
 ## 새 가이드 추가
 
 1. HTML을 `guides_src/`에 넣는다.
