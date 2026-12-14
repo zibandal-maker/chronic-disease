@@ -254,7 +254,7 @@
       "accent": "#1f6fb2",
       "tag": "호흡기",
       "keywords": "천식 asthma 흡입제 ICS LABA 비오신약 biologic 오말리주맙 두필루맙 GINA 기관지 KATRD GINA2026 MART AIR 삼제 에너제어 트렐리지 트림보우 스피리바 졸레어 옴리클로 누칼라 파센라 싱케어 듀피젠트 테즈파이어 FeNO 급성악화",
-      "contentUpdated": "2026-11-07"
+      "contentUpdated": "2026-12-15"
     },
     {
       "id": "copd",
@@ -306,7 +306,7 @@
       "accent": "#2c6fb0",
       "tag": "소화기",
       "keywords": "염증성장질환 궤양성대장염 크론병 UC 크론 IBD 생물학제제 인플릭시맙 아달리무맙 베돌리주맙 우스테키누맙",
-      "contentUpdated": "2026-06-17"
+      "contentUpdated": "2026-12-15"
     },
     {
       "id": "liver",
