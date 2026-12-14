@@ -2418,7 +2418,8 @@ REIMB_2026:{
         { op:"AND", label:"경로 2", conds:[
           { when:"eos >= TH.r_eos_400", txt:"12개월 내 호산구 ≥{TH.r_eos_400}/µL" },
           { when:"exac >= TH.r_exac_3", txt:"악화 ≥{TH.r_exac_3}회" } ] } ] } ] },
-    notes:["투여 전·매 1년 평가: 악화 또는 OCS ≥{TH.r_resp_pct}% 감소 + 조절 + 소견서", "오말리주맙 {TH.r_eval_mo_lo}–{TH.r_eval_mo_hi}개월 후 효과 불충분·부작용·순응도 문제 시에만 교체 사례별 인정"] },
+    notes:["투여 전·매 1년 평가: 악화 또는 OCS ≥{TH.r_resp_pct}% 감소 + 조절 + 소견서", "오말리주맙 {TH.r_eval_mo_lo}–{TH.r_eval_mo_hi}개월 후 효과 불충분·부작용·순응도 문제 시에만 교체 사례별 인정"],
+    pending:"2026-12-03 심평원 제12차 약제급여평가위원회에서 누칼라·누칼라오토인젝터(메폴리주맙)와 파센라(벤랄리주맙)의 사용범위 확대(위험분담계약 약제)가 '급여범위 확대 적정'으로 심의됨(중증 호산구성 천식 추가 유지요법). 무엇이 바뀌는지 세부 기준은 아직 공개되지 않았고, 건보공단 협상과 복지부 고시 전이므로 현재 급여 판정은 위 고시 기준 그대로임. 출처: 심평원 2026-12-03 발표(언론 보도 기준)." },
   "asthma:reimb26:resli":{ id:"asthma:reimb26:resli", title:"레슬리주맙", err:"asthma:err:AE1",
     gate:{ op:"AND", conds:[
       { when:"age >= TH.r_age_adult", txt:"성인" },
@@ -2888,7 +2889,7 @@ function reimbVerdict26(prodId, vars){
   var r=D.REIMB_2026[pr.reimb]; if(!r) return { product:prodId, status:"general", rule:null, notice:pr.notice||[], missing:[], notes:[], tree:null };
   var scope={}, k; for(k in vars){ if(Object.prototype.hasOwnProperty.call(vars,k)) scope[k]=vars[k]; }
   scope.prod_age_min = pr.age_min_th ? TH[pr.age_min_th] : 0;
-  var res={ product:prodId, rule:r.id, title:r.title, notice:(pr.notice&&pr.notice.length?pr.notice:(r.notice||[])), missing:[], notes:(r.notes||[]).map(tpl), tree:null, err:r.err||null };
+  var res={ product:prodId, rule:r.id, title:r.title, notice:(pr.notice&&pr.notice.length?pr.notice:(r.notice||[])), missing:[], notes:(r.notes||[]).map(tpl), pending:r.pending||null, tree:null, err:r.err||null };
   if(r.fixed){ res.status=r.fixed; }
   else {
     res.tree=evalGate(r.gate, scope); res.missing=res.tree.missing.filter(function(m, i, arr){ return arr.indexOf(m)===i; });
@@ -3177,6 +3178,7 @@ function prodRow(d){
   if(r.notice && r.notice.length) x+='<div class="a26-note">'+h(noticeLabels(r.notice))+'</div>';
   if(r.missing && r.missing.length) x+='<div class="a26-miss">미충족: '+h(r.missing.join(" · "))+'</div>';
   (r.notes||[]).forEach(function(n){ x+='<div class="a26-note">'+h(n)+'</div>'; });
+  if(r.pending) x+='<div class="a26-conf"><b>고시 전 · 약평위 결과</b> '+h(r.pending)+'</div>';
   if(d.label_note) x+='<div class="a26-note">허가: '+h(d.label_note)+'</div>';
   if(d.mart && d.mart.label_max) x+='<div class="a26-note">MART 1일 최대: 허가 '+h(d.mart.label_max)+(d.mart.label_exc?'(예외 '+h(d.mart.label_exc)+')':'')+' ⟷ KATRD 표 4-6 '+h(d.mart.kr_max)+'</div>';
   if(d.err){ var e=errById(d.err); if(e) x+='<div class="a26-note"><span class="a26-chip a26-new">정정 '+h(e.id.split(":").pop())+'</span>'+h(e.now)+'</div>'; }
@@ -3228,6 +3230,7 @@ function bioHTML(b){
     if(r.notice && r.notice.length) x+='<div class="a26-note">'+h(noticeLabels(r.notice))+'</div>';
     if(r.missing && r.missing.length) x+='<div class="a26-miss">미충족: '+h(r.missing.join(" · "))+'</div>';
     (r.notes||[]).forEach(function(n){ x+='<div class="a26-note">'+h(n)+'</div>'; });
+    if(r.pending) x+='<div class="a26-conf"><b>고시 전 · 약평위 결과</b> '+h(r.pending)+'</div>';
     if(d.label_note) x+='<div class="a26-note">허가: '+h(d.label_note)+'</div>';
     x+='</div>';
   });
@@ -3322,6 +3325,7 @@ function reimbHTML(kinds){
     if(p.notice && p.notice.length) x+='<div class="a26-note">'+h(noticeLabels(p.notice))+'</div>';
     if(r && r.gate) x+=gateHTML(r.gate);
     if(r) (r.notes||[]).forEach(function(n){ x+='<div class="a26-note">'+t(n)+'</div>'; });
+    if(r && r.pending) x+='<div class="a26-conf"><b>고시 전 · 약평위 결과</b> '+h(r.pending)+'</div>';
     if(p.label_note) x+='<div class="a26-note">허가: '+t(p.label_note)+'</div>';
     x+='</div></details>';
   });
@@ -3869,6 +3873,7 @@ return api;
   <p><b>제품·허가</b>: 누칼라주(메폴리주맙, 바이알) — 급여 성인 · 100 mg 4주 / 누칼라오토인젝터주 — 급여 ≥12세 · 자가주사 투약일지 · 1회 처방 최대 4주(6개월 후 안정 시 8–12주)</p>
   <p><b>급여기준</b>: [제품별 연령(누칼라주·파센라 성인 / 누칼라오토인젝터 ≥12세) + 고용량 ICS-LABA 사용 중 + LAMA 병용 중 + 호산구 + 악화/OCS: [경로 1: [12개월 내 호산구 ≥300/µL + [악화 ≥4회 또는 시작 6개월 전부터 프레드니솔론 ≥5 mg/일 등가 OCS]] 또는 경로 2: [12개월 내 호산구 ≥400/µL + 악화 ≥3회]]] — 고시 2026-133 메폴리주맙(2026-07-01)</p>
   <p><b>평가·지속</b>: 투여 전·매 1년 평가: 악화 또는 OCS ≥50% 감소 + 조절 + 소견서 · 오말리주맙 3–6개월 후 효과 불충분·부작용·순응도 문제 시에만 교체 사례별 인정</p>
+  <p><b>고시 전 약평위 결과</b>: 2026-12-03 심평원 제12차 약제급여평가위원회에서 누칼라·누칼라오토인젝터(메폴리주맙)와 파센라(벤랄리주맙)의 사용범위 확대(위험분담계약 약제)가 '급여범위 확대 적정'으로 심의됨(중증 호산구성 천식 추가 유지요법). 무엇이 바뀌는지 세부 기준은 아직 공개되지 않았고, 건보공단 협상과 복지부 고시 전이므로 현재 급여 판정은 위 고시 기준 그대로임. 출처: 심평원 2026-12-03 발표(언론 보도 기준).</p>
   <p><b>공통</b>: ≥12세 모든 생물학제제는 '고용량 ICS-LABA와 LAMA 투여에도' 조절 안 될 때만 급여 — LAMA 미사용이면 체크리스트를 다 채워도 미충족(정정 AE1) · 급여 미충족 → 100/100 전액 본인부담 경로(임의 비급여 아님)</p>
   <p><b>반응 예측(KATRD 그림 6-2)</b>: 좋은 반응: 호산구 높을수록 · 지난해 악화 많을수록 · 성인 발병 · 비용종 · OCS 유지</p>
   <p><a href="#sim">중증천식 급여 판정 시뮬레이션 →</a></p>
@@ -3889,6 +3894,7 @@ return api;
   <p><b>제품·허가</b>: 파센라(벤랄리주맙) — 30 mg 4주 × 3회 → 8주</p>
   <p><b>급여기준</b>: [제품별 연령(누칼라주·파센라 성인 / 누칼라오토인젝터 ≥12세) + 고용량 ICS-LABA 사용 중 + LAMA 병용 중 + 호산구 + 악화/OCS: [경로 1: [12개월 내 호산구 ≥300/µL + [악화 ≥4회 또는 시작 6개월 전부터 프레드니솔론 ≥5 mg/일 등가 OCS]] 또는 경로 2: [12개월 내 호산구 ≥400/µL + 악화 ≥3회]]] — 고시 2026-92 레슬리주맙·벤랄리주맙(2026-05-01)</p>
   <p><b>평가·지속</b>: 투여 전·매 1년 평가: 악화 또는 OCS ≥50% 감소 + 조절 + 소견서 · 오말리주맙 3–6개월 후 효과 불충분·부작용·순응도 문제 시에만 교체 사례별 인정</p>
+  <p><b>고시 전 약평위 결과</b>: 2026-12-03 심평원 제12차 약제급여평가위원회에서 누칼라·누칼라오토인젝터(메폴리주맙)와 파센라(벤랄리주맙)의 사용범위 확대(위험분담계약 약제)가 '급여범위 확대 적정'으로 심의됨(중증 호산구성 천식 추가 유지요법). 무엇이 바뀌는지 세부 기준은 아직 공개되지 않았고, 건보공단 협상과 복지부 고시 전이므로 현재 급여 판정은 위 고시 기준 그대로임. 출처: 심평원 2026-12-03 발표(언론 보도 기준).</p>
   <p><b>공통</b>: ≥12세 모든 생물학제제는 '고용량 ICS-LABA와 LAMA 투여에도' 조절 안 될 때만 급여 — LAMA 미사용이면 체크리스트를 다 채워도 미충족(정정 AE1) · 급여 미충족 → 100/100 전액 본인부담 경로(임의 비급여 아님)</p>
   <p><b>반응 예측(KATRD 그림 6-2)</b>: 좋은 반응: 호산구 높을수록 · 악화 많을수록 · 성인 발병 · 비용종 · OCS 유지</p>
   <p><a href="#sim">중증천식 급여 판정 시뮬레이션 →</a></p>

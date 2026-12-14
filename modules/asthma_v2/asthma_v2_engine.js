@@ -119,7 +119,7 @@ function reimbVerdict26(prodId, vars){
   var r=D.REIMB_2026[pr.reimb]; if(!r) return { product:prodId, status:"general", rule:null, notice:pr.notice||[], missing:[], notes:[], tree:null };
   var scope={}, k; for(k in vars){ if(Object.prototype.hasOwnProperty.call(vars,k)) scope[k]=vars[k]; }
   scope.prod_age_min = pr.age_min_th ? TH[pr.age_min_th] : 0;
-  var res={ product:prodId, rule:r.id, title:r.title, notice:(pr.notice&&pr.notice.length?pr.notice:(r.notice||[])), missing:[], notes:(r.notes||[]).map(tpl), tree:null, err:r.err||null };
+  var res={ product:prodId, rule:r.id, title:r.title, notice:(pr.notice&&pr.notice.length?pr.notice:(r.notice||[])), missing:[], notes:(r.notes||[]).map(tpl), pending:r.pending||null, tree:null, err:r.err||null };
   if(r.fixed){ res.status=r.fixed; }
   else {
     res.tree=evalGate(r.gate, scope); res.missing=res.tree.missing.filter(function(m, i, arr){ return arr.indexOf(m)===i; });

@@ -94,6 +94,7 @@ function prodRow(d){
   if(r.notice && r.notice.length) x+='<div class="a26-note">'+h(noticeLabels(r.notice))+'</div>';
   if(r.missing && r.missing.length) x+='<div class="a26-miss">미충족: '+h(r.missing.join(" · "))+'</div>';
   (r.notes||[]).forEach(function(n){ x+='<div class="a26-note">'+h(n)+'</div>'; });
+  if(r.pending) x+='<div class="a26-conf"><b>고시 전 · 약평위 결과</b> '+h(r.pending)+'</div>';
   if(d.label_note) x+='<div class="a26-note">허가: '+h(d.label_note)+'</div>';
   if(d.mart && d.mart.label_max) x+='<div class="a26-note">MART 1일 최대: 허가 '+h(d.mart.label_max)+(d.mart.label_exc?'(예외 '+h(d.mart.label_exc)+')':'')+' ⟷ KATRD 표 4-6 '+h(d.mart.kr_max)+'</div>';
   if(d.err){ var e=errById(d.err); if(e) x+='<div class="a26-note"><span class="a26-chip a26-new">정정 '+h(e.id.split(":").pop())+'</span>'+h(e.now)+'</div>'; }
@@ -145,6 +146,7 @@ function bioHTML(b){
     if(r.notice && r.notice.length) x+='<div class="a26-note">'+h(noticeLabels(r.notice))+'</div>';
     if(r.missing && r.missing.length) x+='<div class="a26-miss">미충족: '+h(r.missing.join(" · "))+'</div>';
     (r.notes||[]).forEach(function(n){ x+='<div class="a26-note">'+h(n)+'</div>'; });
+    if(r.pending) x+='<div class="a26-conf"><b>고시 전 · 약평위 결과</b> '+h(r.pending)+'</div>';
     if(d.label_note) x+='<div class="a26-note">허가: '+h(d.label_note)+'</div>';
     x+='</div>';
   });
@@ -239,6 +241,7 @@ function reimbHTML(kinds){
     if(p.notice && p.notice.length) x+='<div class="a26-note">'+h(noticeLabels(p.notice))+'</div>';
     if(r && r.gate) x+=gateHTML(r.gate);
     if(r) (r.notes||[]).forEach(function(n){ x+='<div class="a26-note">'+t(n)+'</div>'; });
+    if(r && r.pending) x+='<div class="a26-conf"><b>고시 전 · 약평위 결과</b> '+h(r.pending)+'</div>';
     if(p.label_note) x+='<div class="a26-note">허가: '+t(p.label_note)+'</div>';
     x+='</div></details>';
   });

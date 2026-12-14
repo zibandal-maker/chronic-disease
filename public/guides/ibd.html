@@ -570,8 +570,9 @@ var DRUG_DB = {
     ae:["상기도감염·두통","주사부위반응"],
     contra:["과민","활동성 중증감염·결핵"],
     monitor:["기저 결핵/HBV","반응평가"],
-    kr_reimb:"CD 급여(게이트). UC는 적응/급여 확인. 산정특례.",
-    useUC:"minor", useCD:"primary", advanced:true
+    kr_reimb:"CD: ★고시 전 — 2026-12-03 약평위 '급여 적정' 심의(심평원 발표, 언론 보도 기준). 건보공단 약가협상·복지부 고시 전이라 아직 CD 급여 적용 아님. UC는 적응/급여 확인. 산정특례.",
+    useUC:"minor", useCD:"primary", advanced:true,
+    pendingNotice:{ cd:"2026-12-03 약평위 급여 적정 · 고시 전" }
   },
   "drug:mirikizumab": {
     name:"미리키주맙", brand:"옴보", en:"mirikizumab", cls:"class:il23",
@@ -1180,6 +1181,7 @@ var CD_LIBRARY = [
       { type:"precheck", title:"투여 전 필수검사", ref:"IBD_PRECHECK" },
       { type:"switch", title:"교체투여 원칙", ref:"IBD_SWITCH" },
       { type:"sanjeong", title:"산정특례", ref:"IBD_SANJEONG" },
+      { type:"note", title:"⏳ 고시 전 약평위 결과 — 리산키주맙(스카이리치)", body:"2026-12-03 심평원 제12차 약제급여평가위원회에서 스카이리치·스카이리치 카트리지(리산키주맙)가 '급여 적정'으로 심의됨. 대상: 만 18세 이상 중등도-중증 활동성 크론병 중 기존 치료나 생물학제제에 반응이 부족하거나 반응이 소실된 환자, 또는 이에 내약성이 없는 환자. ★아직 고시 전 — 건보공단 약가협상과 복지부 고시를 거쳐야 급여가 시작되므로, 현재는 CD 급여 청구 불가. 세부 급여기준(게이트·투여기간)은 고시 원문으로 확인 필요. 출처: 심평원 2026-12-03 발표(언론 보도 기준).", why:false },
       { type:"note", title:"삭감 방어 포인트", body:"관강형=스테로이드 실패 + 면역억제제(티오퓨린/MTX) 실패 + CDAI≥220. ★5-ASA는 2제 산정 제외. 누공형=활동성 누공 + 보편치료(항생제·면역억제제·배농) 실패 서류. 결핵/HBV 결과 첨부.", why:false }
     ]},
   { id:"cd:topic:surgery", disease:"cd", cat:"care", icon:"🔪",
@@ -1342,7 +1344,7 @@ var ADVANCED_OPTIONS = {
     { drug:"drug:adalimumab",  line:"anti-TNF(SC)", tags:["fistula","fast","joint","preg"], avoid:["safe"],
       note:"★누공형 사용. SC 편의. 빠른 효과·관절 동반.", ref:"r_cd_fistula" },
     { drug:"drug:risankizumab",line:"IL-23 p19", tags:["fast","durable"], avoid:[],
-      note:"★강력(SEQUENCE: anti-TNF 실패서 ustekinumab 대비 우월·스테로이드 절약). 스테로이드 의존에 유리. 누공 근거는 anti-TNF가 우선.", ref:"r_sequence" },
+      note:"★강력(SEQUENCE: anti-TNF 실패서 ustekinumab 대비 우월·스테로이드 절약). 스테로이드 의존에 유리. 누공 근거는 anti-TNF가 우선. ★CD 급여는 고시 전(2026-12-03 약평위 적정).", ref:"r_sequence" },
     { drug:"drug:ustekinumab", line:"IL-12/23", tags:["safe","durable"], avoid:[],
       note:"지속률 최고·안전. anti-TNF 노출/불응군 우수. 고령·감염위험 선호.", ref:"r_sequence" },
     { drug:"drug:vedolizumab", line:"항-인테그린", tags:["safe","preg"], avoid:["fast","fistula"],
@@ -1858,6 +1860,7 @@ function reimbBadge(id, disease){
   var d=DRUG_DB[id]; var use=(disease==="uc")?d.useUC:d.useCD;
   var map={ primary:["1차급","b-ok"], option:["급여옵션","b-ok"], minor:["제한","b-warn"], no:["비적응","b-block"] };
   var m=map[use]||map.no;
+  if(d.pendingNotice && d.pendingNotice[disease]) return '<span class="badge b-warn" title="'+esc(d.pendingNotice[disease])+'">고시 전</span>';
   return '<span class="badge '+m[1]+'">'+m[0]+'</span>';
 }
 function recommendAdvanced(disease, axes, fistula){
@@ -2741,6 +2744,7 @@ if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded
     <p><b>구셀쿠맙(트렘피어, IL-23)</b>: 2025년 크론병·궤양성대장염 급여 적용 진입(UC 2025.6.1~). ※본 가이드 약물DB 미수록 신약 — 통합/갱신 시 추가 대상.</p>
     <p><b>미리키주맙(옴보, IL-23)</b>: UC 대상 심평원 약평위 조건부 급여적정성 통과 → 약가협상 후 급여 등재 진행(2025~).</p>
     <p><b>리산키주맙(스카이리치, IL-23)</b>: 크론병 적응증 2023.11 국내 승인, UC로 확대. 크론병 내시경 관해서 우스테키누맙 대비 우월(NEJM).</p>
+    <p><b>⏳ 고시 전 — 리산키주맙 크론병</b>: 2026-12-03 심평원 제12차 약제급여평가위원회 '급여 적정' 심의(만 18세 이상 중등도-중증 활동성 크론병, 기존 치료·생물학제제 반응 부족·소실 또는 불내약). 건보공단 약가협상·복지부 고시 전이라 아직 급여 적용 아님. 출처: 심평원 2026-12-03 발표(언론 보도 기준).</p>
     <p><b>우파다시티닙(린버크, JAK)</b>·<b>필고티닙</b>·<b>토파시티닙</b>: UC(일부 CD) 활성. JAK 계열 안전성(대상포진·혈전·심혈관) 모니터링 필수.</p>
     <p><b>효능 서열(AGA 2024 UC)</b>: 고효능(인플릭시맙·베돌리주맙·오자니모드·우파다시티닙·리산키주맙·구셀쿠맙) &gt; 중간(골리무맙·우스테키누맙·토파시티닙·필고티닙·미리키주맙) &gt; 아달리무맙. ★최신 고시·급여 인정범위 반드시 대조.</p>
   </div>

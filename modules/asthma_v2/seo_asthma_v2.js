@@ -33,6 +33,7 @@ BIO.forEach(([slug,did])=>{
     '  <p><b>제품·허가</b>: '+escH(ps.map(p=>p.label+' — '+tpl(p.label_note||'')).join(' / '))+'</p>',
     '  <p><b>급여기준</b>: '+ruleTxt(rid)+' — '+escH((ps[0].notice||[]).map(lab).join(' · '))+'</p>',
     '  <p><b>평가·지속</b>: '+escH((r.notes||[]).map(tpl).join(' · '))+'</p>',
+    ...(r.pending?['  <p><b>고시 전 약평위 결과</b>: '+escH(r.pending)+'</p>']:[]),
     '  <p><b>공통</b>: '+escH(tpl(D.BIO_COMMON26.lama_warn))+' · '+escH(tpl(D.BIO_COMMON26.not_met))+'</p>',
     '  <p><b>반응 예측(KATRD 그림 6-2)</b>: '+escH(tpl(D.BIO_PRED[did]))+'</p>',
     '  <p><a href="#sim">중증천식 급여 판정 시뮬레이션 →</a></p>','</section>'];
