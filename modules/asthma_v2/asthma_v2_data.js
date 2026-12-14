@@ -237,7 +237,8 @@ REIMB_2026:{
         { op:"AND", label:"경로 2", conds:[
           { when:"eos >= TH.r_eos_400", txt:"12개월 내 호산구 ≥{TH.r_eos_400}/µL" },
           { when:"exac >= TH.r_exac_3", txt:"악화 ≥{TH.r_exac_3}회" } ] } ] } ] },
-    notes:["투여 전·매 1년 평가: 악화 또는 OCS ≥{TH.r_resp_pct}% 감소 + 조절 + 소견서", "오말리주맙 {TH.r_eval_mo_lo}–{TH.r_eval_mo_hi}개월 후 효과 불충분·부작용·순응도 문제 시에만 교체 사례별 인정"] },
+    notes:["투여 전·매 1년 평가: 악화 또는 OCS ≥{TH.r_resp_pct}% 감소 + 조절 + 소견서", "오말리주맙 {TH.r_eval_mo_lo}–{TH.r_eval_mo_hi}개월 후 효과 불충분·부작용·순응도 문제 시에만 교체 사례별 인정"],
+    pending:"2026-12-03 심평원 제12차 약제급여평가위원회에서 누칼라·누칼라오토인젝터(메폴리주맙)와 파센라(벤랄리주맙)의 사용범위 확대(위험분담계약 약제)가 '급여범위 확대 적정'으로 심의됨(중증 호산구성 천식 추가 유지요법). 무엇이 바뀌는지 세부 기준은 아직 공개되지 않았고, 건보공단 협상과 복지부 고시 전이므로 현재 급여 판정은 위 고시 기준 그대로임. 출처: 심평원 2026-12-03 발표(언론 보도 기준)." },
   "asthma:reimb26:resli":{ id:"asthma:reimb26:resli", title:"레슬리주맙", err:"asthma:err:AE1",
     gate:{ op:"AND", conds:[
       { when:"age >= TH.r_age_adult", txt:"성인" },
