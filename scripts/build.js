@@ -3,7 +3,10 @@
  * build.js — 만성질환 가이드 포털 빌드
  *
  * 원칙:
- *  - 원본 HTML(uploads)을 절대 수정하지 않는다. 읽어서 가공본을 public/guides에 쓴다.
+ *  - 대원칙: 기본 데이터셋(DATA: 약물·용량·급여기준·임상 수치·근거 출처·전역 ID)을 임의로 변경하지 않는다.
+ *    변경은 원문 재확인 + 명시 승인 + changelog 기록 시에만. 화면·디자인·구조는 고칠 수 있으나
+ *    고친 뒤 DATA와 recommend() 결과가 이전과 같음을 검증한다.
+ *  - 이 빌드는 guides_src를 읽어 가공본을 public/guides에 쓴다. 빌드 중 소스 파일은 덮어쓰지 않는다.
  *  - 각 가이드 상단에 "공통 헤더"를 주입한다 (position:fixed 상단바 + body push-down).
  *    → 기존 가이드의 sticky 탭바와 충돌하지 않게, 주입 헤더 높이만큼 body를 내린다.
  *  - 멱등(idempotent): 이미 주입된 표식(MARK)이 있으면 건너뛴다.
