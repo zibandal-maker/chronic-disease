@@ -569,9 +569,91 @@ function seoPostProcess(html, g) {
   html = promoteNoscript(html, g); // V2: noscript → <details> (관련 가이드 위)
   html = injectRelated(html, g);
   html = fixHeadings(html);        // 페이지당 h1 하나
+  html = fixShareMeta(html, g);    // 짧은 제목·공유 미리보기(og:image)·이동 경로(BreadcrumbList)
   return html;
 }
 
+// ── 공유·검색 메타 V1 (2026-12-16) — 출력본 <head>만 손댐, 화면 h1·본문 무손상 ──
+// (1) <title>·og:title·twitter:title ← registry guides[].seoTitle (없으면 원본 그대로)
+// (2) og:image(1200×630, public/og/<id>.png → 없으면 default.png)·og:site_name·twitter:card=summary_large_image
+// (3) og:url·og:locale·og:type 누락 보충
+// (4) BreadcrumbList JSON-LD: 홈 › 가이드 (주입 헤더의 "🏠 › 제목"과 같은 경로)
+const OG_DIR = path.resolve(ROOT, 'public', 'og');
+const SITE_NAME = (REG.meta || {}).siteName || (REG.meta || {}).title || '';
+const BC_MARK = '<!--SEO_BREADCRUMB_V1-->';
+function ogImageFor(id) {
+  const f = fs.existsSync(path.join(OG_DIR, id + '.png')) ? id : 'default';
+  return SEO_SITE + '/og/' + f + '.png';
+}
+function setMeta(head, attr, key, content) {
+  const tag = `<meta ${attr}="${key}" content="${esc(content)}">`;
+  const re = new RegExp(`<meta\\b[^>]*\\b(?:property|name)=["']${key.replace(/[.:]/g, '\\$&')}["'][^>]*>`, 'gi');
+  let hit = false;
+  head = head.replace(re, () => { if (hit) return ''; hit = true; return tag; }); // 중복 태그는 하나로
+  if (hit) return head;
+  return head + tag + '\n';
+}
+function fixShareMeta(html, g) {
+  const headEnd = html.search(/<\/head>/i);
+  if (headEnd < 0) return html;
+  let head = html.slice(0, headEnd), rest = html.slice(headEnd);
+  const curTitle = ((head.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim();
+  const title = g.seoTitle || curTitle;
+  if (g.seoTitle) {
+    if (/<title>[\s\S]*?<\/title>/i.test(head)) head = head.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
+    else head += `<title>${esc(title)}</title>\n`;
+  }
+  const hasMeta = k => new RegExp(`(?:property|name)=["']${k}["']`, 'i').test(head);
+  if (title) { head = setMeta(head, 'property', 'og:title', title); head = setMeta(head, 'name', 'twitter:title', title); }
+  if (!hasMeta('og:type')) head = setMeta(head, 'property', 'og:type', 'website');
+  head = setMeta(head, 'property', 'og:url', pageUrl(g));
+  if (!hasMeta('og:locale')) head = setMeta(head, 'property', 'og:locale', 'ko_KR');
+  if (SITE_NAME) head = setMeta(head, 'property', 'og:site_name', SITE_NAME);
+  const img = ogImageFor(g.id);
+  const alt = (title.split(' — ')[0] || g.title).trim();
+  head = setMeta(head, 'property', 'og:image', img);
+  head = setMeta(head, 'property', 'og:image:width', '1200');
+  head = setMeta(head, 'property', 'og:image:height', '630');
+  head = setMeta(head, 'property', 'og:image:alt', alt);
+  head = setMeta(head, 'name', 'twitter:card', 'summary_large_image');
+  head = setMeta(head, 'name', 'twitter:image', img);
+  const desc = (head.match(/<meta\b[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i) || [])[1];
+  if (desc && !hasMeta('twitter:description')) head += `<meta name="twitter:description" content="${desc}">\n`;
+  // 이동 경로
+  const bi = head.indexOf(BC_MARK);
+  if (bi > -1) { const e = head.indexOf('</script>', bi); if (e > -1) head = head.slice(0, bi) + head.slice(e + 9); }
+  const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE_NAME || '홈', item: SEO_SITE + '/' },
+    { '@type': 'ListItem', position: 2, name: g.title, item: pageUrl(g) } ] };
+  head += `${BC_MARK}<script type="application/ld+json">${JSON.stringify(bc).replace(/</g, '\\u003c')}</script>\n`;
+  return head + rest;
+}
+
+// ── 페이지 무게 V1 (2026-12-16) — 본문에 박힌 base64 그림을 캐시되는 파일로 분리 ──
+// 당뇨(2.4MB)·이상지질혈증(1MB)·부정맥·COPD 가이드는 진료지침 그림을 base64 문자열로 품고 있어
+// HTML이 그만큼 무겁다(base64는 압축도 안 됨). 출력본에서만 data:image… 문자열을 /assets/img/<해시>.<확장자>
+// 주소로 바꾸고 파일을 따로 쓴다. 그림은 img src·확대 모달에서 주소로만 쓰이므로 동작은 같다.
+// 파일명은 내용 해시 → 그림이 바뀌면 주소도 바뀌어, 1년 캐시(vercel.json)를 걸어도 안전.
+const crypto = require('crypto');
+const IMG_DIR = path.resolve(ROOT, 'public', 'assets', 'img');
+const IMG_MIN = 4096; // 이보다 작은 아이콘류는 그대로 둔다
+const IMG_EXT = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+let imgStats = { n: 0, bytes: 0 };
+function externalizeImages(html) {
+  return html.replace(/data:(image\/(?:jpeg|jpg|png|gif|webp|svg\+xml));base64,([A-Za-z0-9+\/]+=*)(?=["'`)\\])/g, (all, mime, b64) => {
+    if (b64.length < IMG_MIN) return all;
+    const buf = Buffer.from(b64, 'base64');
+    if (buf.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) return all; // 온전한 base64만
+    const name = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16) + '.' + IMG_EXT[mime];
+    const file = path.join(IMG_DIR, name);
+    if (!fs.existsSync(file)) fs.writeFileSync(file, buf);
+    imgStats.n++; imgStats.bytes += all.length;
+    return '/assets/img/' + name;
+  });
+}
+
+fs.rmSync(IMG_DIR, { recursive: true, force: true }); // 생성물만 담는 폴더 — 매 빌드 새로
+fs.mkdirSync(IMG_DIR, { recursive: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 let ok = 0, miss = 0;
@@ -595,6 +677,7 @@ for (const g of REG.guides) {
   html = injectHeader(html, g);
   html = injectBackTrap(html);  // 공용 뒤로가기 트랩 자동 주입(전 가이드 공통)
   html = seoPostProcess(html, g); // SEO 정합 후처리 V1 (canonical·JSON-LD·관련링크)
+  html = externalizeImages(html); // base64 그림 → /assets/img/ 파일 (페이지 무게)
   fs.writeFileSync(path.join(OUT_DIR, g.out), html);
   const idxKb = (searchIndex[g.id].length/1024).toFixed(0);
   console.log(`✓ ${g.id.padEnd(14)} → guides/${g.out}  (${(html.length/1024).toFixed(0)} KB, 색인 ${idxKb}KB)`);
@@ -602,9 +685,17 @@ for (const g of REG.guides) {
   built.push({ id: g.id, out: g.out });
 }
 
-// 빌드 시점에 registry 사본에 검색 색인 부착 (registry.json 원본은 불변)
-const REG_WITH_INDEX = JSON.parse(JSON.stringify(REG));
-REG_WITH_INDEX.guides.forEach(g => { g._idx = searchIndex[g.id] || ''; });
+// 검색 색인은 별도 파일로 (홈 HTML 무게 V1, 2026-12-16)
+// 예전에는 registry 사본에 _idx로 붙여 홈 HTML에 넣었다(약 600KB). 이제 /data/search-index.<해시>.json에 쓰고
+// 홈은 검색창을 쓰거나 첫 화면이 한가해질 때 불러온다. 불러오기 전에도 제목·키워드 검색은 그대로 된다.
+const DATA_DIR = path.resolve(ROOT, 'public', 'data');
+fs.rmSync(DATA_DIR, { recursive: true, force: true });
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const searchJson = JSON.stringify(searchIndex);
+const searchFile = 'search-index.' + crypto.createHash('sha256').update(searchJson).digest('hex').slice(0, 12) + '.json';
+fs.writeFileSync(path.join(DATA_DIR, searchFile), searchJson);
+const SEARCH_INDEX_URL = '/data/' + searchFile;
+const REG_WITH_INDEX = JSON.parse(JSON.stringify(REG)); // (이름 유지) 홈에 넣는 registry 사본 — 색인은 안 붙임
 
 // ── 대시보드 index.html 생성 (템플릿에 registry + SEO 인라인 주입) ──
 const tpl = fs.readFileSync(path.resolve(ROOT, 'src', 'index.template.html'), 'utf8');
@@ -643,24 +734,26 @@ const indexHtml = tpl
   .split('__SEO_DESC__').join(esc(M.seoDescription || ''))
   .split('__SEO_KEYWORDS__').join(esc(M.seoKeywords || ''))
   .split('__SITE_URL__').join(SITE)
+  .split('__SEARCH_INDEX_URL__').join(SEARCH_INDEX_URL)
+  .split('__OG_IMAGE__').join(SITE + '/og/default.png')
+  .split('__SITE_NAME__').join(esc(SITE_NAME))
   .split('__NOSCRIPT_LINKS__').join(noscriptLinks)
   .split('__JSONLD__').join(JSON.stringify(jsonld, null, 2));
 fs.writeFileSync(path.join(ROOT, 'public', 'index.html'), indexHtml);
 console.log(`✓ 대시보드      → index.html`);
 
 // ── sitemap.xml 생성 (index + 내부 가이드만; 외부 링크는 제외) ──
-const urls = [
-  { loc: SITE + '/', priority: '1.0' },
-  ...REG.guides.filter(g => !g.external).map(g => ({ loc: SITE + '/guides/' + g.out.replace(/\.html$/, ''), priority: '0.8',
-    lastmod: [g.contentUpdated, g.reviewed].filter(isDate).sort().pop() })) // 내용이 바뀐 날(없으면 빌드일)
-];
+// lastmod = 내용이 실제로 바뀐 날. 홈은 가이드·업데이트 기록 중 가장 최근 날(빌드할 때마다 바뀌던 빌드일 대신).
+// changefreq·priority는 구글이 쓰지 않아 뺐다.
+const guideUrls = REG.guides.filter(g => !g.external).map(g => ({ loc: SITE + '/guides/' + g.out.replace(/\.html$/, ''),
+    lastmod: [g.contentUpdated, g.reviewed].filter(isDate).sort().pop() }));
+const homeLastmod = [...guideUrls.map(u => u.lastmod), ...(REG.changelog || []).map(c => c.date)].filter(isDate).sort().pop();
+const urls = [{ loc: SITE + '/', lastmod: homeLastmod }, ...guideUrls];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${u.lastmod || buildDate}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>${u.priority}</priority>
   </url>`).join('\n')}
 </urlset>
 `;
@@ -682,6 +775,8 @@ fs.writeFileSync(
   JSON.stringify({ builtAt: new Date().toISOString(), built }, null, 2)
 );
 
+console.log(`✓ 그림 분리     → assets/img/ ${imgStats.n}개 (${(imgStats.bytes/1048576).toFixed(1)} MB를 HTML에서 뺌)`);
+console.log(`✓ 검색 색인     → data/${searchFile} (${(Buffer.byteLength(searchJson)/1024).toFixed(0)} KB)`);
 console.log(`\n빌드 완료: ${ok}개 성공, ${miss}개 누락.`);
 if (!SITE || SITE.includes('YOUR-DOMAIN')) {
   console.log('\n⚠️  registry.json의 meta.siteUrl을 실제 배포 도메인으로 바꾸세요.');

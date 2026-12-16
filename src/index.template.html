@@ -16,9 +16,15 @@
 <meta property="og:description" content="__SEO_DESC__">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="__SITE_NAME__">
+<meta property="og:image" content="__OG_IMAGE__">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="한국 진료지침·심평원 급여 처방 가이드">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="한국 진료지침·심평원 급여 처방 가이드">
 <meta name="twitter:description" content="__SEO_DESC__">
+<meta name="twitter:image" content="__OG_IMAGE__">
 <script type="application/ld+json">
 __JSONLD__
 </script>
@@ -334,6 +340,19 @@ __JSONLD__
   const BUILD_DATE = "__BUILD_DATE__";
 
   const guides = REGISTRY.guides;
+
+  // ── 본문 검색 색인: 별도 파일(/data/search-index.<해시>.json)을 나중에 불러온다 ──
+  // 불러오기 전에도 제목·분류·키워드로는 검색된다. 다 불러오면 지금 검색어로 다시 그린다.
+  const SEARCH_INDEX_URL = "__SEARCH_INDEX_URL__";
+  let idxState = 0; // 0 아직, 1 불러오는 중, 2 완료
+  function loadSearchIndex(){
+    if (idxState) return; idxState = 1;
+    fetch(SEARCH_INDEX_URL).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
+      guides.forEach(g => { g._idx = m[g.id] || ''; });
+      idxState = 2;
+      if (query) render(); // 비동기 — 이 시점엔 query·render가 이미 정의돼 있음
+    }).catch(() => { idxState = 0; });
+  }
   document.getElementById('cnt').textContent = guides.length;
   document.getElementById('bdate').textContent = BUILD_DATE;
 
@@ -457,10 +476,16 @@ __JSONLD__
   // ── 검색 입력 ──
   const searchInput = document.getElementById('search');
   const sClear = document.getElementById('sClear');
+  searchInput.addEventListener('focus', loadSearchIndex);
   searchInput.addEventListener('input', () => {
+    loadSearchIndex();
     query = searchInput.value.trim().toLowerCase();
     sClear.classList.toggle('on', query.length > 0);
     render();
+  });
+  // 첫 화면을 다 그린 뒤 한가할 때 미리 받아 둔다(검색창을 누르기 전에 준비되도록)
+  window.addEventListener('load', () => {
+    (window.requestIdleCallback || (f => setTimeout(f, 1500)))(loadSearchIndex);
   });
   sClear.addEventListener('click', () => {
     searchInput.value = ''; query = ''; sClear.classList.remove('on');
