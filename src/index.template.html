@@ -134,6 +134,10 @@ __JSONLD__
   .fb-btn:active{transform:scale(.96);}
   .fb-btn svg{width:14px;height:14px;}
 
+  /* ── 디자인 통일 베타 입구 ── */
+  a.beta-chip{text-decoration:none;color:#8a560c;background:#fbf0d8;border-color:#ecd3a0;}
+  a.beta-chip b{color:#8a560c;}
+
   /* ── 피드백 모달 ── */
   .fb-overlay{position:fixed;inset:0;z-index:1000;display:none;
     background:rgba(16,28,40,.42);backdrop-filter:blur(2px);
@@ -298,6 +302,7 @@ __JSONLD__
       <span class="chip"><b id="cnt">0</b>개 도구</span>
       <span class="chip">가이드라인 + <b>심평원 급여</b> 이중 레이어</span>
       <span class="chip">업데이트 <b id="bdate">—</b></span>
+      <a class="chip beta-chip" href="/beta" title="디자인 통일 시험판">🧪 디자인 통일 <b>베타</b></a>
     </div>
   </header>
 

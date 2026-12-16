@@ -1,0 +1,12 @@
+{
+  "_note": "디자인 통일 베타 설정. enabled:false면 /beta를 만들지 않는다. guides_beta/<원본파일명>이 있으면 그 가이드는 '통일 작업본'이 된다(스크립트가 본판과 같을 때만). status는 작업본이 없을 때의 표시: canonical=원래 정본 틀, 그 외=공통 셸만.",
+  "enabled": true,
+  "guides": {
+    "dm": { "status": "canonical", "note": "정본(DM 틀)의 기준 가이드" },
+    "pneumonia": { "status": "canonical" },
+    "cold": { "status": "canonical" },
+    "gastroenteritis": { "status": "canonical" },
+    "gerd": { "status": "canonical" },
+    "nutrition": { "status": "canonical" }
+  }
+}

@@ -5,7 +5,8 @@
   "description": "만성질환 처방 가이드 포털 — 공용 디자인 시스템 기반 진료 가이드 + 통합 대시보드",
   "scripts": {
     "build": "node scripts/build.js",
-    "dev": "node scripts/build.js && npx --yes serve public -l 3000"
+    "dev": "node scripts/build.js && npx --yes serve public -l 3000",
+    "verify:beta": "node tests/beta_verify.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
