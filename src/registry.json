@@ -16,7 +16,9 @@
     "seoKeywords": "처방 가이드, 진료지침, 심평원 급여기준, HIRA 급여, 의사결정 지원, 만성질환 처방, 고혈압 처방, 당뇨 처방, 갑상선, 부정맥 DOAC, 항생제 선택, ICU 약물 계산",
     "seo_enhanced": "2026-07-03",
     "seo_note": "전 가이드 head메타+noscript앵커 주입 완료(additive). 원본 엔진 무손상.",
-    "contentUpdated_note": "guides[].contentUpdated = 가이드 원본(guides_src) 내용이 마지막으로 바뀌어 배포된 날(git 기록 기준, 도메인·뒤로가기·SEO 등 기계적 수정 제외). 실제 검토를 마친 날은 guides[].reviewed(YYYY-MM-DD)에 따로 적으면 \"최종 검토\"로 표시됨."
+    "contentUpdated_note": "guides[].contentUpdated = 가이드 원본(guides_src) 내용이 마지막으로 바뀌어 배포된 날(git 기록 기준, 도메인·뒤로가기·SEO 등 기계적 수정 제외). 실제 검토를 마친 날은 guides[].reviewed(YYYY-MM-DD)에 따로 적으면 \"최종 검토\"로 표시됨.",
+    "seoTitle_note": "guides[].seoTitle = 검색 결과·공유 카드에 쓰는 짧은 제목(<title>·og:title·twitter:title). 화면의 h1·본문은 그대로. 없으면 원본 <title>을 씀. 한글 기준 35자 안쪽 권장(넘으면 검색 결과에서 뒤가 잘림).",
+    "ogImage_note": "공유 미리보기 이미지는 public/og/<id>.png (없으면 public/og/default.png). 새 가이드를 넣거나 seoTitle을 바꾸면 scripts/make_og.py로 다시 만든다. guides[].ogChips(선택)는 이미지 아래 칩."
   },
   "changelog": [
     {
@@ -168,6 +170,7 @@
     {
       "id": "htn",
       "title": "고혈압",
+      "seoTitle": "고혈압 처방가이드 — 1차 약제·병용·급여기준 (KSH 2026)",
       "emoji": "🩺",
       "src": "htn_prescribing_guide__7_.html",
       "out": "htn.html",
@@ -181,6 +184,7 @@
     {
       "id": "arrhythmia",
       "title": "부정맥",
+      "seoTitle": "심방세동 처방가이드 — 항응고·심박수·리듬조절·급여",
       "emoji": "💓",
       "src": "arrhythmia_guide.html",
       "out": "arrhythmia.html",
@@ -194,6 +198,7 @@
     {
       "id": "hf",
       "title": "심부전",
+      "seoTitle": "심부전 처방가이드 — ARNI·SGLT2i·MRA 4제요법·급여",
       "emoji": "❤️",
       "src": "hf_guide.v2.html",
       "out": "hf.html",
@@ -207,6 +212,7 @@
     {
       "id": "antithrombotic",
       "title": "항혈전제",
+      "seoTitle": "항혈전제 처방가이드 — NOAC·항혈소판제·역전제·급여",
       "emoji": "⛓️",
       "src": "antithrombotic_v0_1.html",
       "out": "antithrombotic.html",
@@ -220,6 +226,7 @@
     {
       "id": "dm",
       "title": "당뇨병",
+      "seoTitle": "당뇨병 처방가이드 — SGLT2i·GLP-1RA·마운자로 급여",
       "emoji": "🍬",
       "src": "dm_guide__5_.html",
       "out": "dm.html",
@@ -233,6 +240,7 @@
     {
       "id": "dyslipidemia",
       "title": "이상지질혈증",
+      "seoTitle": "이상지질혈증 처방가이드 — 스타틴 등 용법·급여기준",
       "emoji": "🫀",
       "src": "dyslipidemia_guide.v2.html",
       "out": "dyslipidemia.html",
@@ -246,6 +254,7 @@
     {
       "id": "asthma",
       "title": "천식",
+      "seoTitle": "천식 처방가이드 — ICS·LABA·흡입기·생물학제제 급여",
       "emoji": "🫁",
       "src": "asthma_guide.v2.html",
       "out": "asthma.html",
@@ -259,6 +268,7 @@
     {
       "id": "copd",
       "title": "COPD",
+      "seoTitle": "COPD 처방가이드 — 흡입기·3제요법·생물학제제 급여",
       "emoji": "💨",
       "src": "copd_guide.v2.html",
       "out": "copd.html",
@@ -272,6 +282,7 @@
     {
       "id": "ar",
       "title": "알레르기 비염",
+      "seoTitle": "알레르기비염 처방가이드 — 항히스타민·비강스테로이드·급여",
       "emoji": "🤧",
       "src": "ar_guide__2_.html",
       "out": "ar.html",
@@ -285,6 +296,7 @@
     {
       "id": "skin",
       "title": "피부질환",
+      "seoTitle": "아토피피부염·만성두드러기 처방가이드 — 듀피젠트·JAK 급여",
       "emoji": "🧴",
       "src": "skin_guide__1_.html",
       "out": "skin.html",
@@ -298,6 +310,7 @@
     {
       "id": "ibd",
       "title": "염증성 장질환",
+      "seoTitle": "염증성장질환(IBD) 처방가이드 — 생물학제제·JAK·산정특례",
       "emoji": "🔥",
       "src": "ibd_guide__1_.html",
       "out": "ibd.html",
@@ -311,6 +324,7 @@
     {
       "id": "liver",
       "title": "만성 간질환",
+      "seoTitle": "만성간질환 처방가이드 — B형간염·간경변·MASH·급여",
       "emoji": "🟤",
       "src": "chronic_liver_guide.v2.html",
       "out": "liver.html",
@@ -324,6 +338,7 @@
     {
       "id": "fgid",
       "title": "기능성 위장장애",
+      "seoTitle": "IBS·기능성위장장애 처방가이드 — 리팍시민·변비약 급여",
       "emoji": "🌀",
       "src": "fgid_guide.html",
       "out": "fgid.html",
@@ -349,6 +364,7 @@
     {
       "id": "ckd",
       "title": "만성콩팥병",
+      "seoTitle": "만성콩팥병(CKD) 처방가이드 — SGLT2i·피네레논 급여",
       "emoji": "🫘",
       "src": "ckd_guide.html",
       "out": "ckd.html",
@@ -362,6 +378,7 @@
     {
       "id": "dialysis",
       "title": "투석",
+      "seoTitle": "투석 학습 가이드 — 혈액투석·복막투석·Kt/V·CRRT",
       "emoji": "💧",
       "src": "dialysis_guide.html",
       "out": "dialysis.html",
@@ -375,6 +392,7 @@
     {
       "id": "rheum",
       "title": "류마티스·자가면역",
+      "seoTitle": "류마티스관절염·자가면역질환 처방가이드 — DMARD·JAK",
       "emoji": "🦴",
       "src": "rheum_guide.html",
       "out": "rheum.html",
@@ -388,6 +406,7 @@
     {
       "id": "gout",
       "title": "통풍",
+      "seoTitle": "통풍 처방가이드 — 알로푸리놀·페북소스타트·요산저하 급여",
       "emoji": "🦶",
       "src": "gout_guide.html",
       "out": "gout.html",
@@ -401,6 +420,7 @@
     {
       "id": "osteoporosis",
       "title": "골다공증",
+      "seoTitle": "골다공증 처방가이드 — 비스포스포네이트·데노수맙·FRAX",
       "emoji": "🩻",
       "src": "osteoporosis_guide.html",
       "out": "osteoporosis.html",
@@ -414,6 +434,7 @@
     {
       "id": "thyroid",
       "title": "갑상선",
+      "seoTitle": "갑상선질환 처방가이드 — 기능저하·항진·결절·급여",
       "emoji": "🦋",
       "src": "thyroid_guide.html",
       "out": "thyroid.html",
@@ -427,6 +448,7 @@
     {
       "id": "antimicrobial",
       "title": "감염·항생제",
+      "seoTitle": "감염 항생제 처방가이드 — 용법·신기능 조절",
       "emoji": "🦠",
       "src": "antimicrobial_app_v1__6_.html",
       "out": "antimicrobial.html",
@@ -440,6 +462,7 @@
     {
       "id": "isolation",
       "title": "법정감염병·격리",
+      "seoTitle": "법정감염병 격리 가이드 — 80종 격리·신고·해제기준",
       "emoji": "🚷",
       "src": "isolation_guide.html",
       "out": "isolation.html",
@@ -453,6 +476,16 @@
     {
       "id": "vaccine",
       "title": "성인 예방접종",
+      "seoTitle": "성인 예방접종 일정표 — 나이별 가이드 (KSID·국가예방접종)",
+      "ogChips": [
+        "인플루엔자",
+        "폐렴알균",
+        "대상포진",
+        "RSV",
+        "코로나19",
+        "Tdap",
+        "HPV"
+      ],
       "emoji": "💉",
       "src": "adult_vaccine_guide.html",
       "out": "vaccine.html",
@@ -466,6 +499,7 @@
     {
       "id": "preop",
       "title": "수술 전 위험평가",
+      "seoTitle": "수술 전 위험평가 — RCRI·ARISCAT·항혈전제 중단/재개",
       "emoji": "📋",
       "src": "preop_risk_guide.html",
       "out": "preop.html",
@@ -479,6 +513,7 @@
     {
       "id": "vent",
       "title": "기계환기",
+      "seoTitle": "기계환기(인공호흡기) 실전 교육 — 모드·PEEP·ARDS·이탈",
       "emoji": "🌬️",
       "src": "vent_guide.html",
       "out": "vent.html",
@@ -504,6 +539,7 @@
     {
       "id": "endoscopy_intro",
       "title": "내시경 오더 가이드 (소개)",
+      "seoTitle": "내시경 검사 후 오더·수가코드 가이드 — 조직검사·용종절제",
       "emoji": "🔬",
       "src": "endoscopy_intro.html",
       "out": "endoscopy-intro.html",
@@ -519,6 +555,7 @@
     {
       "id": "anemia",
       "title": "빈혈",
+      "seoTitle": "빈혈 처방가이드 — 철결핍·IV 철분·ESA·감별진단",
       "emoji": "🩸",
       "src": "anemia_guide.html",
       "out": "anemia.html",
@@ -532,6 +569,7 @@
     {
       "id": "bph",
       "title": "전립선비대증",
+      "seoTitle": "전립선비대증·배뇨장애 처방가이드 — 알파차단제·5ARI·타다라필",
       "emoji": "🚹",
       "src": "bph_guide.html",
       "out": "bph.html",
@@ -545,6 +583,7 @@
     {
       "id": "pneumonia",
       "title": "폐렴",
+      "seoTitle": "폐렴 처방가이드 — 지역사회·병원획득 경험적 항생제",
       "emoji": "🫁",
       "src": "pneumonia_guide.html",
       "out": "pneumonia.html",
@@ -558,6 +597,7 @@
     {
       "id": "cold",
       "title": "감기·상기도감염",
+      "seoTitle": "감기·상기도감염 처방가이드 — 항생제 적응·대증요법",
       "emoji": "🤧",
       "src": "cold_guide.html",
       "out": "cold.html",
@@ -571,6 +611,7 @@
     {
       "id": "gastroenteritis",
       "title": "장염·급성 위장관염",
+      "seoTitle": "장염·급성 위장관염 처방가이드 — 수분요법·항생제 적응",
       "emoji": "🤢",
       "src": "gastro_guide.html",
       "out": "gastroenteritis.html",
@@ -584,6 +625,7 @@
     {
       "id": "gerd",
       "title": "위식도역류질환(GERD)",
+      "seoTitle": "위식도역류질환(GERD) 처방가이드 — PPI·P-CAB·급여",
       "emoji": "🔥",
       "src": "gerd_guide.html",
       "out": "gerd.html",
@@ -597,6 +639,7 @@
     {
       "id": "nutrition",
       "title": "ICU 영양·NPO·TPN",
+      "seoTitle": "ICU 영양·NPO·TPN 가이드 — 칼로리·단백·수액 계산",
       "emoji": "🍽️",
       "src": "nutrition_guide.html",
       "out": "nutrition.html",
