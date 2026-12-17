@@ -3,6 +3,17 @@
 원칙: 기본 데이터셋(약제·용량·급여기준·임상수치·근거출처·글로벌 ID)은 임의로 바꾸지 않는다.
 바꿀 때는 ① 원문 재확인 ② 과장 명시 승인 ③ 이 파일에 기록, 세 가지를 모두 거친다.
 
+## 2026-12-17 · 기능성위장 가이드 수산화마그네슘 ATC → WHO 색인 값 (fgid)
+
+- 대상: `guides_src/fgid_guide.html` 약물 패치(fgid_drug_patch)의 `drug:magnesium_hydroxide` atc 칸.
+- 이전: ["A06AD02","A02AA04"]. A06AD02는 WHO 기준 magnesium oxide 코드(같은 패치의 `drug:magnesium_oxide`와 겹침).
+- 변경: ["A02AA04","G04BX01"]. WHO 색인의 magnesium hydroxide 코드 두 개.
+- 근거: WHO ATC/DDD Index 2026 (atcddd.fhi.no) A06AD·A02AA 목록과 성분명 검색, 색인 최종 갱신 2026-01-20, 2026-12-17 확인.
+- 승인: 박형도 과장 — "10종 모두 고치기"(2026-12-17, 레지스트리 ATC 10종 정정에 이 항목 포함).
+- 함께 바뀐 것: 문서 리포 통합 약물 레지스트리 v3.5(ATC 10종 정정, 옛 코드는 atc_legacy).
+- 그대로 둔 것: 수산화마그네슘의 계열(class:osmotic_laxative), 용량·문구 전부. 다른 가이드에는 바꾼 10종의 ATC 값이 적혀 있지 않음.
+- 검증: 가이드 안에서 약별 atc나 계열 atc_prefix를 읽는 코드가 없음. 빌드 산출물 차이는 fgid 페이지와 검색 색인 해시뿐. 화면에 보이는 변화가 없어 홈 업데이트 기록에는 넣지 않음.
+
 ## 2026-12-17 · 위식도역류 가이드 위산 억제제 ATC 코드 → WHO 색인 값 (gerd)
 
 - 대상: `guides_src/gerd_guide.html` 약물 정의(`D(...)`)의 atc 칸 4곳.
