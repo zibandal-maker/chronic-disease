@@ -1641,7 +1641,7 @@ const FGID_FLOWS = {
  "ibs:flow:main": {
   id:"ibs:flow:main", disease:"ibs", entry:"recommendIBS",
   nodes:[
-   { id:"n1", label:"IBS 표적 병력청취(Rome IV)", next:"n2" },
+   { id:"n1", label:"IBS 표적 병력청취(Rome V)", next:"n2" },
    { id:"n2", label:"신체진찰+직장수지+기본검사(CBC·CRP·ESR·칼프로텍틴)", next:"n3" },
    { id:"n3", label:"경고증상 게이트", branch:[
       { cond:"no_alarm & labs_normal", to:"positive", label:"양성진단→치료시작" },
@@ -1719,7 +1719,9 @@ const FGID_SOURCES = {
  "aga_diarrhea_2019":{ id:"aga_diarrhea_2019", title:"AGA CPG Laboratory Evaluation of Functional Diarrhea & IBS-D 2019", doi:null, url:null, year:2019 },
  "fodmap_jnm_2015":{ id:"fodmap_jnm_2015", title:"Low FODMAP Diet & Application in East/SE Asia (JNM)", doi:"10.5056/jnm15111", url:"https://doi.org/10.5056/jnm15111", year:2015 },
  "monash_fodmap":  { id:"monash_fodmap", title:"Monash University FODMAP (앱·부클릿)", doi:null, url:"https://www.monashfodmap.com", year:null },
- "kfda_label":     { id:"kfda_label", title:"식약처 허가정보(마그네슘·라모세트론 등)", doi:null, url:null, year:null }
+ "kfda_label":     { id:"kfda_label", title:"식약처 허가정보(마그네슘·라모세트론 등)", doi:null, url:null, year:null },
+ "rome5_bowel_2026": { id:"rome5_bowel_2026", title:"Rome V: Bowel Disorders (Corsetti M 외, Gastroenterology 2026;170:1261-1282)", doi:"10.1053/j.gastro.2026.02.003", url:"https://doi.org/10.1053/j.gastro.2026.02.003", year:2026 },
+ "rome5_adult_review_2026": { id:"rome5_adult_review_2026", title:"Rome V Criteria for Adults: What's New and Why? (Krause A, Chang L. UEG J 2026;14:e70307)", doi:"10.1002/ueg2.70307", url:"https://doi.org/10.1002/ueg2.70307", year:2026 }
 };
 
 
@@ -2600,14 +2602,16 @@ const FGID_LIBRARY = [
     { type:"drugclass-all", title:"계열별 상세" }
    ]},
  { id:"ibs", cat:"clin", icon:"🌀", title:"과민성장증후군(IBS)",
-   sub:"Rome IV · 아형별 치료 · 배제진단",
+   sub:"Rome V · 아형별 치료 · 배제진단",
    tags:["IBS","과민성","Rome","IBS-D","IBS-C","양성진단"],
    sections:[
-    { type:"keypoints", title:"Rome IV 진단 기준",
+    { type:"keypoints", title:"Rome V 진단 기준 (2026)",
       items:[
-       "최근 3개월간 주 1회 이상의 반복적 복통이 있고, 다음 중 둘 이상과 연관됩니다 — 배변과 관련, 배변 빈도의 변화, 대변 형태의 변화.",
+       "최근 3개월간 평균 월 3일 이상 반복되는 복통 또는 복부 불편감이 있고, 다음 중 둘 이상과 연관됩니다 — 배변과 관련, 배변 빈도의 변화, 대변 형태의 변화.",
+       "통증이 깨어 있는 동안 매일 내내 계속되면 IBS로 보지 않습니다. 보조 기준으로, 증상이 월경과만 관련되지 않아야 합니다.",
        "진단 6개월 이전에 증상이 시작되어야 합니다.",
-       "아형은 이상 배변일의 대변 형태로 나눕니다 — Bristol 1~2형 우세는 변비형(IBS-C), 6~7형 우세는 설사형(IBS-D), 둘 다면 혼합형(IBS-M)."
+       "아형은 이상 배변일의 대변 형태로 나눕니다 — Bristol 1~2형 우세는 변비형(IBS-C), 6~7형 우세는 설사형(IBS-D), 둘 다면 혼합형(IBS-M).",
+       "Rome IV(주 1회 이상, 복통만)보다 기준이 넓어져 IBS로 진단되는 사람이 늘었습니다(유병률 3.9%→8.5%). 국내 KSNM 2025 진료지침은 Rome IV를 바탕으로 합니다."
       ]},
     { type:"figure", fig:"ibs_subtype", caption:"IBS 아형 분류" },
     { type:"keypoints", title:"양성진단전략",
@@ -2643,7 +2647,7 @@ const FGID_LIBRARY = [
    sections:[
     { type:"keypoints", title:"진단과 아형",
       items:[
-       "기능성 변비는 배변이 드물거나(주 3회 미만), 굳은 변, 과도한 힘주기, 잔변감, 폐색감, 손으로 빼내야 하는 상황 중 여럿이 6개월 이상 지속될 때를 말합니다.",
+       "만성변비(Rome V에서 '기능성 변비'를 바꾼 이름)는 배변이 드물거나(주 3회 미만), 굳은 변, 과도한 힘주기, 잔변감, 폐색감, 손으로 빼내야 하는 상황 중 여럿이 6개월 이상 지속될 때를 말합니다.",
        "세 아형으로 나눕니다 — 정상통과, 서행성(대장 통과가 느림), 배변장애형(배출이 안 됨). Bristol 1~2형이 서행성을 시사합니다.",
        "직장수지 검사로 배변장애형을 선별합니다(민감도 93%). 이상 소견이 있으면 항문직장내압·풍선배출 등 생리검사를 고려합니다."
       ]},
@@ -2677,7 +2681,8 @@ const FGID_LIBRARY = [
       items:[
        "만성설사는 묽은 변이 4주 이상 지속되는 경우입니다(급성은 대개 감염성으로 자연 호전).",
        "먼저 여덟 갈래로 나눠 감별합니다 — 약물성·식이성·전신질환·만성감염·기질적(대장질환)·담즙산성·기능성·IBS-D.",
-       "가성설사(대변 실금·잦은 소량 배변)와 진성설사를 구별하는 것이 첫 단계입니다."
+       "가성설사(대변 실금·잦은 소량 배변)와 진성설사를 구별하는 것이 첫 단계입니다.",
+       "Rome V는 기능성설사에서 변비를 일으키는 약을 쓰지 않는 한 굳은 변은 드물다고 명시했습니다."
       ]},
     { type:"keypoints", title:"먼저 배제할 것",
       items:[

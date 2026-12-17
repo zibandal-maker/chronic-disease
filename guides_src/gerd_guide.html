@@ -244,6 +244,7 @@ input[type=number]{background:var(--panel);border:1px solid var(--line);border-r
     "gl:gerd-seoul-2020": { id: "gl:gerd-seoul-2020", layer: "L1", title: "위식도역류질환 진단·치료 서울 진료지침 2020", org: "대한소화기기능성질환·운동학회·대한소화기학회", year: 2020, recsys: "recsys:kr_gerd", url: "https://www.jnmjournal.org/journal/view.html?uid=1747&vmd=Full" },
     "gl:lyon-2.0": { id: "gl:lyon-2.0", layer: "L1p", title: "Modern diagnosis of GERD: Lyon Consensus 2.0", org: "국제 컨센서스(Gut)", year: 2024, url: "https://pubmed.ncbi.nlm.nih.gov/37734911/", verified: false },
     "gl:rome4-eso": { id: "gl:rome4-eso", layer: "L1p", title: "Rome IV 기능성 식도질환(functional heartburn·reflux hypersensitivity)", org: "Rome Foundation", year: 2016, verified: false },
+    "gl:rome5-eso": { id: "gl:rome5-eso", layer: "L1p", title: "Rome V 식도 DGBI(functional heartburn·reflux hypersensitivity) — 요약: Krause·Chang, UEG J 2026", org: "Rome Foundation", year: 2026, url: "https://doi.org/10.1002/ueg2.70307", verified: false },
     "gl:chicago-4.0": { id: "gl:chicago-4.0", layer: "L1p", title: "Chicago Classification v4.0(식도운동·achalasia)", org: "국제 HRM working group", year: 2021, verified: false },
     "gl:acg-gerd-2022": { id: "gl:acg-gerd-2022", layer: "L1p", title: "ACG Clinical Guideline: GERD", org: "ACG", year: 2022, verified: false },
     "gl:hira-acid": { id: "gl:hira-acid", layer: "L3", title: "산분비억제제(PPI·P-CAB·H2RA) 급여 심사지침", org: "심평원", url: "https://www.hira.or.kr/rc/drug/insuadtcrtr/bbsView.do?pgmid=HIRAA030069000400", verified: false }
@@ -284,6 +285,7 @@ input[type=number]{background:var(--panel);border:1px solid var(--line);border-r
   const GERD_EVIDENCE = {
     "ev:lyon2-aet": { id: "ev:lyon2-aet", label: "AET 임계(정상<4%·비정상>6%·불확실4–6%)·MNBI·역류횟수", org: "Lyon Consensus 2.0", tier: "L1p", note: "GERD 확진·불응 판정의 객관 지표", verified: false },
     "ev:rome4-fh-rh": { id: "ev:rome4-fh-rh", label: "functional heartburn·reflux hypersensitivity 진단기준", org: "Rome IV", tier: "L1p", note: "내시경·산노출 정상, SAP/SI로 구분", verified: false },
+    "ev:rome5-fh-rh": { id: "ev:rome5-fh-rh", label: "Rome V functional heartburn·reflux hypersensitivity 변경점", org: "Rome V(2026)", tier: "L1p", note: "최적화된 산분비억제 8주에도 증상 지속이 조건. FH는 연하곤란·식사 시 흉통·EoE 의심이 없으면 일상적 식도 생검 불필요. RH에서 역류·트림은 해당 증상이 아님", verified: false },
     "ev:chicago4-achalasia": { id: "ev:chicago4-achalasia", label: "IRP·achalasia 3아형·EGJOO", org: "Chicago v4.0", tier: "L1p", verified: false },
     "ev:neuromodulator-fh": { id: "ev:neuromodulator-fh", label: "기능성 식도질환 신경조절제(TCA·SSRI) 효과", org: "AGA/JNM 종설", tier: "L2", note: "산억제 무효 기능성에서 통증역치 조절", verified: false },
     "ev:pcab-noct": { id: "ev:pcab-noct", label: "P-CAB 야간산분비·CYP2C19 비의존 이점", org: "종설(helicojournal)", tier: "L2", verified: false },
@@ -445,22 +447,22 @@ input[type=number]{background:var(--panel);border:1px solid var(--line);border-r
     "gerd:type:reflux_hypersensitivity": {
       id: "gerd:type:reflux_hypersensitivity", ko: "역류 과민성(reflux hypersensitivity)", dx: "dx:k21_9", emoji: "⚡", group: "기능성",
       def: "내시경·생검 정상, 산노출 정상(AET<4%)이나 역류 이벤트에 증상 연관 양성(SAP/SI+). 기능성이나 역류 유발형.",
-      cause: "식도 내장과민(정상 역류에도 통증). Rome IV 기능성 식도질환.",
+      cause: "식도 내장과민(정상 역류에도 통증). Rome V 식도 DGBI(Rome IV 기능성 식도질환).",
       course: "PPI 부분반응. 산억제 유지 + 신경조절제로 통증역치 조절.",
       workup: ["내시경 정상·EoE 배제(생검).", "임피던스-pH: AET 정상 + SAP≥95%/SI≥50% 양성.", "HRM으로 운동질환 배제."],
       diffpoints: ["★AET 정상인데 증상-역류 연관 양성 = 과민성(GERD 아님).", "고용량 산억제만으론 부족 — 신경조절제 병행."],
       notes: ["산억제(PPI/P-CAB) 유지 + 저용량 TCA(아미트립틸린) 또는 SSRI.", "생활·스트레스 관리."],
-      guideline: ["gl:rome4-eso"]
+      guideline: ["gl:rome5-eso", "gl:rome4-eso"]
     },
     "gerd:type:functional_heartburn": {
       id: "gerd:type:functional_heartburn", ko: "기능성 가슴쓰림(functional heartburn)", dx: "dx:r12", emoji: "🫥", group: "기능성",
       def: "내시경·생검 정상, 산노출 정상, 증상-역류 연관 음성(SAP/SI−). 산억제 반응 나쁨.",
-      cause: "식도 과민·중추 통증처리 이상. Rome IV.",
+      cause: "식도 과민·중추 통증처리 이상. Rome V(Rome IV).",
       course: "PPI/P-CAB 반응 거의 없음 — 산억제 지속·증량은 이득 없이 비용·부작용.",
       workup: ["내시경 정상·EoE 배제.", "임피던스-pH: AET 정상 + SAP/SI 음성(핵심).", "HRM 정상."],
       diffpoints: ["★산억제 무효를 'GERD 난치'로 오인해 고용량·장기 PPI/중복처방 금물 — 신경조절제가 1차.", "심장·담도 등 기질 배제 후 진단."],
       notes: ["★신경조절제 중심: 저용량 TCA(아미트립틸린 취침 10 mg~) 또는 SSRI(시탈로프람·설트랄린).", "인지행동·최면요법 근거. 산억제는 대개 감량·중단 고려."],
-      guideline: ["gl:rome4-eso", "gl:acg-gerd-2022"]
+      guideline: ["gl:rome5-eso", "gl:rome4-eso", "gl:acg-gerd-2022"]
     },
     "gerd:type:achalasia": {
       id: "gerd:type:achalasia", ko: "분문이완불능증(achalasia)", dx: "dx:k22_0", emoji: "🚧", group: "운동질환",
@@ -841,6 +843,8 @@ input[type=number]{background:var(--panel);border:1px solid var(--line);border-r
     { s: "gerd:pitfall:pcab_h2ra_combo", p: "gated_by", o: "gerd:reimb:pcab" },
     // 근거 → 감별
     { s: "ev:rome4-fh-rh", p: "supports", o: "gerd:type:functional_heartburn" },
+    { s: "ev:rome5-fh-rh", p: "supports", o: "gerd:type:functional_heartburn" },
+    { s: "ev:rome5-fh-rh", p: "supports", o: "gerd:type:reflux_hypersensitivity" },
     { s: "ev:chicago4-achalasia", p: "supports", o: "gerd:type:achalasia" }
   ];
   const OUT = { GERD_RELATIONS };
