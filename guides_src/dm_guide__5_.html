@@ -802,7 +802,7 @@ function dmIsShared(globalDrugId){
 //
 //  출처(고시):
 //    [일반원칙] 당뇨병용제 2026-117 / 2제매트릭스(별표) / Q&A(2023.4.1)
-//    개별: semaglutide 2026-24, empagliflozin 2025-169, dapagliflozin 2025-102,
+//    개별: semaglutide 2026-24, empagliflozin 2026-159(2026.8.1, 이전 2025-169), dapagliflozin 2025-102,
 //          finerenone 2024-20, GLP-1RA 24.4.1, 줄토피/솔리쿠아, 복합제 목록
 //
 //  계열 id: metformin, su, meglitinide, agi, tzd, dpp4i, sglt2i, glp1ra, insulin
@@ -909,12 +909,12 @@ const SGLT2I_NONDM = {
     ckd:{ criteria:"ACEi/ARB 최대내약 4주 + eGFR 25~75 + (dipstick≥1+ 또는 uACR≥200)",
           egfrLow:25, egfrHigh:75 },
     note:"포시가 철수. 다파엔/제네릭 적응증 승계 허가범위 확인", refId:"r_dapa_2025_102" },
-  empagliflozin:{   // 2025-169
+  empagliflozin:{   // 2026-159 (2026.8.1)
     heartFailure:{ criteria:"NYHA II~IV + (LVEF≤40% 또는 LVEF>40%+[NT-proBNP≥125/BNP≥35 또는 12개월내 HF악화 ER/입원]) + 표준치료 병용",
                    standardTx:"ACEi/ARB/사쿠비트릴·발사르탄 + 베타차단제 + aldosterone antagonist" },
-    ckd:{ criteria:"ACEi/ARB 최대내약 4주 + eGFR 20~75 + (dipstick≥1+ 또는 uACR≥200)",
-          egfrLow:20, egfrHigh:75 },
-    note:"자디앙. 당뇨는 일반원칙, 심부전·신장은 비당뇨도 급여", refId:"r_empa_2025_169" },
+    ckd:{ criteria:"ACEi/ARB 최대내약 4주 + eGFR 20~90 + (eGFR 45~90이면 uACR≥200 또는 uPCR≥300, 20~44는 단백뇨 조건 없음)",
+          egfrLow:20, egfrHigh:90 },
+    note:"자디앙. 당뇨는 일반원칙, 심부전·신장은 비당뇨도 급여 (고시 2026-159, 2026.8.1)", refId:"r_empa_2026_159" },
   _common:{ nonReimbBehavior:"fullpay" }
 };
 
@@ -2531,7 +2531,7 @@ var LIBRARY = [
     { type:"keypoints", title:"개별고시 우선 (일반원칙보다 우선)",
       items:[
         "세마글루티드 2026-24: MET+SU 2~4개월+A1c≥7%+(BMI≥25 or 인슐린불가)",
-        "엠파글리플로진 2025-169: 심부전·신장 비당뇨 급여 (eGFR 20~75)",
+        "엠파글리플로진 2026-159: 심부전·신장 비당뇨 급여 (eGFR 20~90)",
         "다파글리플로진 2025-102: 신장 비당뇨 (eGFR 25~75 ★엠파와 다름)"
       ]}
   ]},
@@ -2939,7 +2939,7 @@ var LIBRARY = [
             { band:"<20", v:"신규 시작 안 함" }
           ],
           stop:"신규 시작 하한 eGFR 20 (SGLT2i 중 최저). ★수술 3일 전 중단(DKA). 투석 시 중단",
-          tip:"심부전·CKD·ASCVD 근거 풍부. 비당뇨 신장 급여(eGFR 20-75)" },
+          tip:"심부전·CKD·ASCVD 근거 풍부. 비당뇨 신장 급여(eGFR 20-90)" },
         { nm:"에르투글리플로진", brand:"스테글라트로",
           gfrSteps:[
             { band:"≥45", v:"사용, 5mg" },
