@@ -173,37 +173,37 @@ function indexPage(rows, REG, endpoint, buildDate) {
 <title>디자인 통일 베타 — 진료지원 시스템</title>
 <link rel="stylesheet" id="beta-unify-css" href="/beta/shared/unify-shell.css">
 <style>
-  body{margin:0;background:var(--bg,#f4f6f8);color:var(--ink,#1a2530);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  body{margin:0;background:var(--bg,#f3f5f7);color:var(--ink,#17212b);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
   .w{max-width:720px;margin:0 auto;padding:18px 14px 40px}
   .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-  .top a{font-size:13px;font-weight:600;color:#1a2530;text-decoration:none;background:#fff;border:1px solid #d6dde3;border-radius:8px;padding:6px 10px}
+  .top a{font-size:13px;font-weight:600;color:#17212b;text-decoration:none;background:#fff;border:1px solid #e1e5ea;border-radius:8px;padding:6px 10px}
   h1{font-size:20px;margin:6px 0 6px}
-  .lede{font-size:13px;color:#4a5a68;line-height:1.6;margin:0 0 12px}
-  .box{background:#fff;border:1px solid #d6dde3;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#4a5a68;line-height:1.6;margin-bottom:14px}
-  .box b{color:#1a2530}
-  .fbb{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;line-height:1;font-family:inherit;color:#fff;background:#2c6fb0;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
-  h2{font-size:14px;margin:18px 0 8px;color:#1a2530}
-  h2 .n{font-size:11px;color:#8493a0;font-weight:600}
-  ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #d6dde3;border-radius:14px;overflow:hidden}
-  li{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid #eef1f4}
+  .lede{font-size:13px;color:#4b5764;line-height:1.6;margin:0 0 12px}
+  .box{background:#fff;border:1px solid #e1e5ea;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#4b5764;line-height:1.6;margin-bottom:14px}
+  .box b{color:#17212b}
+  .fbb{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;line-height:1;font-family:inherit;color:#fff;background:#17212b;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+  h2{font-size:14px;margin:18px 0 8px;color:#17212b}
+  h2 .n{font-size:11px;color:#6b7684;font-weight:600}
+  ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e1e5ea;border-radius:8px;overflow:hidden}
+  li{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid #eef0f3}
   li:last-child{border-bottom:0}
   li .e{font-size:18px}
   li .t{flex:1;font-size:14px;font-weight:600;min-width:0}
-  li .t small{display:block;font-size:11px;font-weight:500;color:#8493a0}
-  .b{font-size:12px;font-weight:700;text-decoration:none;color:#4a5a68;background:#eef1f4;border-radius:8px;padding:6px 10px}
-  .b.go{color:#fff;background:#1a8a72}
-  .foot{font-size:11px;color:#8493a0;margin-top:18px;line-height:1.6}
+  li .t small{display:block;font-size:11px;font-weight:500;color:#6b7684}
+  .b{font-size:12px;font-weight:700;text-decoration:none;color:#4b5764;background:#eef0f3;border-radius:8px;padding:6px 10px}
+  .b.go{color:#fff;background:#17212b}
+  .foot{font-size:11px;color:#6b7684;margin-top:18px;line-height:1.6}
 </style>
 ${BETA_UI_CSS}
 </head><body><div class="w">
 <div class="top"><a href="/">‹ 본판 대시보드</a></div>
-<h1>🧪 디자인 통일 베타</h1>
+<h1>디자인 통일 베타</h1>
 <p class="lede">가이드마다 달랐던 화면을 하나의 디자인으로 맞춰 보는 시험판입니다. 써 보시고 의견을 보내 주시면, 정리해서 본판에 합칩니다.</p>
 <div class="box">
-  <b>바뀌는 것:</b> 글꼴·바탕색·기본 색(급여=앰버, 임상=블루, 관리=틸)·모서리 등 화면만.<br>
+  <b>바뀌는 것:</b> 글꼴·바탕색·기본 색(임상=파랑, 급여=황토, 관리=초록, 카드 머리줄만 옅게)·모서리 등 화면만.<br>
   <b>그대로인 것:</b> 약물·용량·급여기준·임상 수치·근거 출처 같은 기본 데이터셋과 추천 결과. 빌드할 때 베타 페이지의 프로그램 코드가 본판과 한 글자도 다르지 않은지 자동으로 확인합니다.<br>
   <b>비교:</b> 각 가이드 위쪽의 <b>통일 켬/끔</b> 단추로 본판 모습과 바로 비교할 수 있습니다.<br>
-  <button class="fbb" type="button" data-beta-fb>💬 베타 전체에 대한 의견 보내기</button>
+  <button class="fbb" type="button" data-beta-fb>베타 전체에 대한 의견 보내기</button>
 </div>
 ${list}
 <p class="foot">검색엔진에는 노출되지 않는 페이지입니다(noindex). 빌드 ${esc(buildDate)}.</p>
