@@ -3,6 +3,18 @@
 원칙: 기본 데이터셋(약제·용량·급여기준·임상수치·근거출처·글로벌 ID)은 임의로 바꾸지 않는다.
 바꿀 때는 ① 원문 재확인 ② 과장 명시 승인 ③ 이 파일에 기록, 세 가지를 모두 거친다.
 
+## 2026-12-17 · 위식도역류 가이드 위산 억제제 ATC 코드 → WHO 색인 값 (gerd)
+
+- 대상: `guides_src/gerd_guide.html` 약물 정의(`D(...)`)의 atc 칸 4곳.
+- 이전: ilaprazole "A02BC08", tegoprazan·fexuprazan·vonoprazan "A02BC"(4단계 앞자리만).
+- 변경: ilaprazole "A02BC11", tegoprazan "A02BC09", fexuprazan "A02BC10", vonoprazan "A02BC08".
+- 근거: WHO Collaborating Centre for Drug Statistics Methodology, ATC/DDD Index 2026 (atcddd.fhi.no) A02BC 목록, 색인 최종 갱신 2026-01-20, 2026-12-17 원문 확인.
+  이전 값 A02BC08은 WHO 기준 vonoprazan 코드였음.
+- 승인: 박형도 과장 — "P-CAB 3개도 채우기"(2026-12-17, ilaprazole 정정에 P-CAB 3개 코드 채움 포함).
+- 함께 바뀐 것: 문서 리포 통합 약물 레지스트리 v3.4(ilaprazole A02BC11, vonoprazan A02BC08).
+- 그대로 둔 것: 계열 정의의 atc_prefix, 약 이름·용량·급여·권고 문구 전부.
+- 검증: 이 atc 칸은 화면에 표시되지 않고 진료 흐름 판정에도 쓰이지 않음(가이드 안에서 약별 atc를 읽는 코드 없음). 빌드 산출물 차이는 gerd 페이지와 검색 색인 해시뿐. 화면에 보이는 변화가 없어 홈 업데이트 기록에는 넣지 않음.
+
 ## 2026-12-17 · Rome V(2026) 진단 기준 반영 (fgid·gerd)
 
 - 대상: `guides_src/fgid_guide.html` (도서관 IBS 카드 제목·기준·부제, IBS 플로우 n1 라벨, 만성변비 카드 첫 문장, 만성설사 카드에 기능성설사 문장 1개 추가, FGID_SOURCES에 Rome V 출처 2개 추가),
