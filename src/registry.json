@@ -22,6 +22,22 @@
   },
   "changelog": [
     {
+      "id": "upd:2026-12-17:empa-ckd-2026-159",
+      "date": "2026-12-17",
+      "guides": [
+        "ckd",
+        "dm"
+      ],
+      "kind": "guideline",
+      "title": "엠파글리플로진 비당뇨 CKD 급여 — 고시 제2026-159호 반영",
+      "summary": "엠파글리플로진의 비당뇨 만성콩팥병 급여 기준을 고시 제2026-159호(2026.8.1. 시행)에 맞췄습니다. 근거는 2026-11-01 심부전 급여 재검증 기록이며, 변경 전후와 출처는 DATA_CHANGELOG.md에 있습니다.",
+      "items": [
+        "eGFR 범위 20~75 → 20~90",
+        "eGFR 45~90은 uACR ≥200 또는 uPCR ≥300 필요, 20~44는 단백뇨 조건 없음 (이전: 모든 구간에서 dipstick 1+ 또는 uACR ≥200)",
+        "다른 약제 급여 판정과 권고 결과는 바뀌지 않음(9,360개 입력 조합 비교)"
+      ]
+    },
+    {
       "id": "upd:2026-11-07:asthma-v2",
       "date": "2026-11-07",
       "guides": [
@@ -235,7 +251,7 @@
       "accent": "#2c6fb0",
       "tag": "내분비",
       "keywords": "당뇨 당뇨병 diabetes DM 메트포민 SGLT2 GLP1 DPP4 인슐린 다파글리플로진 엠파글리플로진 HbA1c 혈당",
-      "contentUpdated": "2026-06-18"
+      "contentUpdated": "2026-12-17"
     },
     {
       "id": "dyslipidemia",
@@ -373,7 +389,7 @@
       "accent": "#1a8a72",
       "tag": "신장",
       "keywords": "만성콩팥병 CKD 신장 콩팥 eGFR 사구체여과율 단백뇨 알부민뇨 ACR SGLT2 피네레논 케렌디아 다파글리플로진 신장보호 RAAS ACEi ARB 신부전 크레아티닌 빈혈 ESA",
-      "contentUpdated": "2026-06-28"
+      "contentUpdated": "2026-12-17"
     },
     {
       "id": "dialysis",
