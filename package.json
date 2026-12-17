@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/build.js && npx --yes serve public -l 3000",
-    "verify:beta": "node tests/beta_verify.js"
+    "verify:beta": "node tests/beta_verify.js",
+    "verify:drug-pages": "node tests/drug_pages_verify.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

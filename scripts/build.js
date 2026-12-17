@@ -782,7 +782,12 @@ console.log(`✓ 대시보드      → index.html`);
 const guideUrls = REG.guides.filter(g => !g.external).map(g => ({ loc: SITE + '/guides/' + g.out.replace(/\.html$/, ''),
     lastmod: [g.contentUpdated, g.reviewed].filter(isDate).sort().pop() }));
 const homeLastmod = [...guideUrls.map(u => u.lastmod), ...(REG.changelog || []).map(c => c.date)].filter(isDate).sort().pop();
-const urls = [{ loc: SITE + '/', lastmod: homeLastmod }, ...guideUrls];
+// 약물 페이지 시범(G4, SGLT2i): 가이드 DATA를 읽기만 해서 public/drug·public/class에 쓴다.
+// 가이드끼리 값이 다르면 여기서 빌드가 멈춘다(scripts/drug_pages.js).
+const { buildDrugPages } = require('./drug_pages.js');
+const drugUrls = buildDrugPages({ ROOT, REG, SITE, cssTag: SITE_CSS_TAG });
+console.log(`✓ 약물 페이지   → ${drugUrls.map(u => u.slug).join(', ')}`);
+const urls = [{ loc: SITE + '/', lastmod: homeLastmod }, ...guideUrls, ...drugUrls.map(u => ({ loc: u.loc, lastmod: u.lastmod }))];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>
