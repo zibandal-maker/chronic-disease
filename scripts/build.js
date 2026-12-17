@@ -655,6 +655,21 @@ function externalizeImages(html) {
   });
 }
 
+// ── 본판 디자인 V1 (2026-12-17) — 출력본 <head> 끝에 공통 디자인 CSS 링크만 추가. 스크립트·DATA 무손상 ──
+// shared/site-design.css(확정본)를 내용 해시 이름으로 /assets/css/에 쓴다(오래 캐시해도 바뀌면 새 이름).
+// 베타는 이 위에 shared/unify-shell.css(시험본)를 덧씌운다 → 베타의 "통일 끔" = 본판 모습.
+const CSS_DIR = path.resolve(ROOT, 'public', 'assets', 'css');
+fs.rmSync(CSS_DIR, { recursive: true, force: true });
+fs.mkdirSync(CSS_DIR, { recursive: true });
+const SITE_CSS = fs.readFileSync(path.resolve(ROOT, 'shared', 'site-design.css'));
+const SITE_CSS_FILE = 'site-design.' + crypto.createHash('sha256').update(SITE_CSS).digest('hex').slice(0, 12) + '.css';
+fs.writeFileSync(path.join(CSS_DIR, SITE_CSS_FILE), SITE_CSS);
+const SITE_CSS_TAG = `<link rel="stylesheet" id="site-design-css" href="/assets/css/${SITE_CSS_FILE}">`;
+function injectSiteDesign(html) {
+  html = html.replace(/<link[^>]*id="site-design-css"[^>]*>\s*/g, ''); // 재주입 방지
+  return html.replace(/<\/head>/i, SITE_CSS_TAG + '\n</head>');
+}
+
 fs.rmSync(IMG_DIR, { recursive: true, force: true }); // 생성물만 담는 폴더 — 매 빌드 새로
 fs.mkdirSync(IMG_DIR, { recursive: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -665,6 +680,7 @@ function pipeline(html, g) {
   html = injectBackTrap(html);  // 공용 뒤로가기 트랩 자동 주입(전 가이드 공통)
   html = seoPostProcess(html, g); // SEO 정합 후처리 V1 (canonical·JSON-LD·관련링크)
   html = externalizeImages(html); // base64 그림 → /assets/img/ 파일 (페이지 무게)
+  html = injectSiteDesign(html); // 본판 디자인 CSS 링크 (<head> 끝)
   return html;
 }
 const BETA = require('./beta').createBeta({ ROOT, REG, buildDate: new Date().toISOString().slice(0, 10) });
