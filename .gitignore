@@ -5,3 +5,4 @@ node_modules/
 # 빌드 생성물 (Vercel이 매 배포 때 다시 만든다)
 public/assets/img/
 public/data/
+public/beta/

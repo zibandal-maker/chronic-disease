@@ -1,0 +1,38 @@
+/* ============================================================
+   unify-shell.css v0.1 (2026-12-16) — 디자인 통일 "공통 셸" (베타 전용)
+   모든 베타 가이드에 얹는 얇은 공통층. 화면만 바꾼다.
+   - 기본 데이터셋(DATA)·엔진·recommend()는 건드리지 않는다(스크립트 무변경).
+   - 정본 토큰(canonical-view.css)과 같은 값을 쓴다.
+   - html:root / html body 선택자로 각 가이드의 :root·body 규칙보다 우선한다.
+   - 질환 고유 색(hf-*, liver c-* 등)은 건드리지 않는다 → 가이드별 통일 작업에서 다룬다.
+   ============================================================ */
+html:root{
+  color-scheme:light only;
+  --u-font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  /* 정본 토큰 */
+  --bg:#f4f6f8; --panel:#ffffff; --panel2:#eef1f4; --line:#d6dde3;
+  --ink:#1a2530; --ink-dim:#4a5a68; --ink-faint:#8493a0;
+  --radius:14px;
+  --pay:#b87514; --pay-bg:#fbf0d8;
+  --clin:#2c6fb0; --clin-bg:#e4eef8;
+  --care:#1a8a72; --care-bg:#dcf2ec;
+  --ok:#1f9d54; --ok-bg:#dcf2e4;
+  --warn:#b87514; --warn-bg:#fbf0d8;
+  --block:#c43838; --block-bg:#fbe2e2;
+  --alert:#d8632a;
+  /* 가이드마다 다른 이름으로 쓰던 같은 뜻의 토큰 → 정본 값으로 */
+  --card:var(--panel); --surface:var(--panel); --surface-2:var(--panel2); --panel3:var(--panel2);
+  --muted:var(--ink-dim); --mut:var(--ink-dim); --ink2:var(--ink-dim); --sub:var(--ink-dim);
+  --ink3:var(--ink-faint); --ink-soft:var(--ink-faint);
+  --txt:var(--ink); --text:var(--ink);
+  --danger:var(--block);
+  --sans:var(--u-font);
+}
+html body{
+  font-family:var(--u-font);
+  background-color:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+}
+html body :focus-visible{outline:2px solid var(--clin);outline-offset:2px}

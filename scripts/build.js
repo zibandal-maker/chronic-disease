@@ -659,6 +659,16 @@ fs.rmSync(IMG_DIR, { recursive: true, force: true }); // 생성물만 담는 폴
 fs.mkdirSync(IMG_DIR, { recursive: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
+// 본판·베타 공통 가공 파이프라인 (입력: stripBackTrap을 거친 원본)
+function pipeline(html, g) {
+  html = injectHeader(html, g);
+  html = injectBackTrap(html);  // 공용 뒤로가기 트랩 자동 주입(전 가이드 공통)
+  html = seoPostProcess(html, g); // SEO 정합 후처리 V1 (canonical·JSON-LD·관련링크)
+  html = externalizeImages(html); // base64 그림 → /assets/img/ 파일 (페이지 무게)
+  return html;
+}
+const BETA = require('./beta').createBeta({ ROOT, REG, buildDate: new Date().toISOString().slice(0, 10) });
+
 let ok = 0, miss = 0;
 const built = [];
 const searchIndex = {}; // id → 본문 추출 색인 텍스트
@@ -677,16 +687,21 @@ for (const g of REG.guides) {
   html = stripBackTrap(html);   // 소스에 남은 트랩 제거(색인 오염 방지 + 버전 정규화)
   // 본문 검색 색인 추출 (헤더·트랩 주입 전 원본 기준)
   searchIndex[g.id] = extractSearchIndex(html);
-  html = injectHeader(html, g);
-  html = injectBackTrap(html);  // 공용 뒤로가기 트랩 자동 주입(전 가이드 공통)
-  html = seoPostProcess(html, g); // SEO 정합 후처리 V1 (canonical·JSON-LD·관련링크)
-  html = externalizeImages(html); // base64 그림 → /assets/img/ 파일 (페이지 무게)
+  html = pipeline(html, g);
   fs.writeFileSync(path.join(OUT_DIR, g.out), html);
+  // 디자인 통일 베타: guides_beta/<src> 작업본이 있으면 같은 파이프라인을 거쳐 비교, 없으면 본판에 공통 셸만
+  if (BETA.enabled) {
+    const wp = path.join(BETA.srcDir, g.src);
+    const work = fs.existsSync(wp) ? pipeline(stripBackTrap(fs.readFileSync(wp, 'utf8')), g) : null;
+    BETA.add(g, html, work);
+  }
   const idxKb = (searchIndex[g.id].length/1024).toFixed(0);
   console.log(`✓ ${g.id.padEnd(14)} → guides/${g.out}  (${(html.length/1024).toFixed(0)} KB, 색인 ${idxKb}KB)`);
   ok++;
   built.push({ id: g.id, out: g.out });
 }
+
+BETA.finish();
 
 // 검색 색인은 별도 파일로 (홈 HTML 무게 V1, 2026-12-16)
 // 예전에는 registry 사본에 _idx로 붙여 홈 HTML에 넣었다(약 600KB). 이제 /data/search-index.<해시>.json에 쓰고
