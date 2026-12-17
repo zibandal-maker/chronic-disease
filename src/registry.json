@@ -22,6 +22,22 @@
   },
   "changelog": [
     {
+      "id": "upd:2026-12-17:rome-v",
+      "date": "2026-12-17",
+      "guides": [
+        "fgid",
+        "gerd"
+      ],
+      "kind": "guideline",
+      "title": "Rome V(2026) 진단 기준 반영 — IBS·만성변비·기능성 식도질환",
+      "summary": "2026년 5월 Gastroenterology에 실린 Rome V에서 확인된 변경을 반영했습니다. 원문 본문 대신 Rome V 요약 논문(Krause·Chang, UEG J 2026)을 근거로 했으며, 변경 전후와 출처는 DATA_CHANGELOG.md에 있습니다.",
+      "items": [
+        "IBS: 복통 주 1회 이상 → 복통 또는 불편감 월 3일 이상, 하루 내내 매일 계속되는 통증은 제외",
+        "기능성 변비 → 만성변비로 이름 변경(기준 문구는 원문 확인 전까지 그대로)",
+        "기능성 가슴쓰림·역류 과민성: Rome V 출처 추가(산분비억제 8주에도 지속, 일상 생검 불필요)"
+      ]
+    },
+    {
       "id": "upd:2026-12-17:empa-ckd-2026-159",
       "date": "2026-12-17",
       "guides": [
@@ -363,7 +379,7 @@
       "accent": "#c77d3a",
       "tag": "소화기",
       "keywords": "기능성위장장애 기능성장질환 과민성장증후군 IBS 만성변비 만성설사 Rome 로마기준 FODMAP 복통 팽만 리나클로타이드 루비프로스톤 프루칼로프라이드 로페라마이드 리팍시민 프로바이오틱스 진경제 기능성소화불량 FD",
-      "contentUpdated": "2026-07-02"
+      "contentUpdated": "2026-12-17"
     },
     {
       "id": "endoscopy",
@@ -650,7 +666,7 @@
       "accent": "#0E7C7B",
       "tag": "소화기",
       "keywords": "위식도역류질환 GERD 역류성식도염 가슴쓰림 산역류 PPI 양성자펌프억제제 에스오메프라졸 라베프라졸 판토프라졸 P-CAB 칼륨경쟁적위산분비억제제 테고프라잔 케이캡 펙수프라잔 보노프라잔 H2RA 파모티딘 불응성 refractory 기능성가슴쓰림 functional heartburn 역류과민성 reflux hypersensitivity achalasia 분문이완불능 호산구성식도염 EoE 임피던스pH 산노출 AET HRM Lyon RomeIV 경보징후 연하곤란 급여 병용 취침H2RA 야간산분비 미란성8주 심평원 K21 K22",
-      "contentUpdated": "2026-08-23"
+      "contentUpdated": "2026-12-17"
     },
     {
       "id": "nutrition",
