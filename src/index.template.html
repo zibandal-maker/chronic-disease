@@ -135,6 +135,7 @@ __JSONLD__
   .fb-btn svg{width:14px;height:14px;}
 
   /* ── 디자인 통일 베타 입구 ── */
+  .beta-badge{font-size:10px;font-weight:800;color:#8a560c;background:#fbf0d8;border:1px solid #ecd3a0;border-radius:9px;padding:1px 7px;margin-left:5px;vertical-align:middle;}
   a.beta-chip{text-decoration:none;color:#8a560c;background:#fbf0d8;border-color:#ecd3a0;}
   a.beta-chip b{color:#8a560c;}
 
@@ -426,12 +427,13 @@ __JSONLD__
       ? '새 탭에서 열기 <span class="arr">↗</span>'
       : '열기 <span class="arr">→</span>';
     const extBadge = g.external ? '<span class="ext-badge">외부</span>' : '';
+    const betaBadge = g.beta ? '<span class="beta-badge">베타</span>' : '';
     a.innerHTML = `
       <button class="fav${isFav(g.id)?' on':''}" data-id="${g.id}" title="즐겨찾기" aria-label="즐겨찾기 토글">${isFav(g.id)?'★':'☆'}</button>
       <div class="card-top">
         <div class="emoji">${g.emoji}</div>
         <div class="card-h">
-          <div class="t">${g.title}<span class="tag">${g.tag}</span>${extBadge}</div>
+          <div class="t">${g.title}<span class="tag">${g.tag}</span>${extBadge}${betaBadge}</div>
           <div class="gl">${g.guideline}</div>
         </div>
       </div>

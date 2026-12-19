@@ -1,0 +1,77 @@
+diff --git a/src/index.template.html b/src/index.template.html
+index c17729a..a7abc46 100644
+--- a/src/index.template.html
++++ b/src/index.template.html
+@@ -135,6 +135,7 @@ __JSONLD__
+   .fb-btn svg{width:14px;height:14px;}
+ 
+   /* ── 디자인 통일 베타 입구 ── */
++  .beta-badge{font-size:10px;font-weight:800;color:#8a560c;background:#fbf0d8;border:1px solid #ecd3a0;border-radius:9px;padding:1px 7px;margin-left:5px;vertical-align:middle;}
+   a.beta-chip{text-decoration:none;color:#8a560c;background:#fbf0d8;border-color:#ecd3a0;}
+   a.beta-chip b{color:#8a560c;}
+ 
+@@ -426,12 +427,13 @@ __JSONLD__
+       ? '새 탭에서 열기 <span class="arr">↗</span>'
+       : '열기 <span class="arr">→</span>';
+     const extBadge = g.external ? '<span class="ext-badge">외부</span>' : '';
++    const betaBadge = g.beta ? '<span class="beta-badge">베타</span>' : '';
+     a.innerHTML = `
+       <button class="fav${isFav(g.id)?' on':''}" data-id="${g.id}" title="즐겨찾기" aria-label="즐겨찾기 토글">${isFav(g.id)?'★':'☆'}</button>
+       <div class="card-top">
+         <div class="emoji">${g.emoji}</div>
+         <div class="card-h">
+-          <div class="t">${g.title}<span class="tag">${g.tag}</span>${extBadge}</div>
++          <div class="t">${g.title}<span class="tag">${g.tag}</span>${extBadge}${betaBadge}</div>
+           <div class="gl">${g.guideline}</div>
+         </div>
+       </div>
+diff --git a/src/registry.json b/src/registry.json
+index 7c0c573..846b775 100644
+--- a/src/registry.json
++++ b/src/registry.json
+@@ -21,6 +21,23 @@
+     "ogImage_note": "공유 미리보기 이미지는 public/og/<id>.png (없으면 public/og/default.png). 새 가이드를 넣거나 seoTitle을 바꾸면 scripts/make_og.py로 다시 만든다. guides[].ogChips(선택)는 이미지 아래 칩."
+   },
+   "changelog": [
++    {
++      "id": "upd:2026-12-19:physio-beta",
++      "date": "2026-12-19",
++      "guides": [
++        "physio"
++      ],
++      "kind": "new",
++      "title": "약물 생리 기전 층 (베타) — 약 369종·166계열의 6단 약리 기전",
++      "summary": "만성질환·항감염제 처방에 나오는 약을 계열로 묶어 ①정상 생리 ②약이 끊는 지점 ③표적 장기 ④다른 세포의 부작용 기전 ⑤몸의 보상 반응 ⑥발현·지속 시간의 6단으로 정리했습니다. 계열마다 모식도가 있고, 문장마다 출처(FDA 라벨·PubMed)와 확실도가 붙습니다. 검토 전 초안이라 베타로 둡니다 — 진료 판단의 근거로 쓰지 마십시오.",
++      "items": [
++        "166계열 369약, 출처 429건(FDA 라벨 263 · 리뷰·원저 등 166)",
++        "대분류 6(심혈관·내분비·소화기·호흡기·항감염제·혈액)→중분류 27로 찾아 들어가는 구조",
++        "문장마다 확실도 표시 — 확립 1,515 / 유력 229 / 해석 235 / 미상 190 / 가설 27",
++        "미검토 452문장(해석·가설·미상)은 그대로 두고 베타로 표시. 검토 탭에서 따로 모아 볼 수 있음",
++        "약물 선택·용량·급여는 각 질환 가이드를 따르십시오"
++      ]
++    },
+     {
+       "id": "upd:2026-12-18:dm-cgm-pump-2026-237",
+       "date": "2026-12-18",
+@@ -697,6 +714,21 @@
+       "tag": "중환자",
+       "keywords": "중환자영양 ICU영양 TPN 완전정맥영양 정맥영양 경장영양 EN PN NPO 금식 칼로리계산 kcal/kg 단백 g/kg 수액 GIR 포도당 지질 아미노산 전해질보충 저칼륨 저인혈증 저마그네슘 칼슘 재급식증후군 refeeding 티아민 이상체중 보정체중 ASPEN ESPEN NICE KSPEN CRRT 간부전 비만중환자 화상 지질유제 스트레스대사 기전",
+       "contentUpdated": "2026-08-24"
++    },
++    {
++      "id": "physio",
++      "title": "약물 생리 기전 층",
++      "seoTitle": "약물 생리 기전 층 — 계열별 6단 약리 기전 (베타)",
++      "emoji": "🧬",
++      "src": "physio_layer_guide.html",
++      "out": "physio.html",
++      "guideline": "약 369종·166계열을 ①정상 생리 ②약이 끊는 지점 ③표적 장기 ④부작용 기전 ⑤보상 반응 ⑥발현·지속 시간 6단으로 · 계열별 모식도 · 문장마다 출처·확실도 · FDA 라벨·PubMed 429건 · 검토 전 베타",
++      "group": "A",
++      "accent": "#6b4fa0",
++      "tag": "기전",
++      "beta": true,
++      "keywords": "약리기전 생리기전 작용기전 기전 약물기전 pharmacology mechanism 부작용기전 약동학 반감기 단백결합 내성기전 보상반응 모식도 계열 약효군 FDA라벨 PubMed 확실도 베타",
++      "contentUpdated": "2026-12-19"
+     }
+   ]
+ }
