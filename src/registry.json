@@ -722,12 +722,12 @@
       "emoji": "🧬",
       "src": "physio_layer_guide.html",
       "out": "physio.html",
-      "guideline": "약 469종·214계열을 ①정상 생리 ②약이 끊는 지점 ③표적 장기 ④부작용 기전 ⑤보상 반응 ⑥발현·지속 시간 6단으로 · 계열별 모식도 · 문장마다 출처·확실도 · FDA 라벨·해외 SmPC·PubMed 556건 · 검토 전 베타",
+      "guideline": "약 493종·222계열을 ①정상 생리 ②약이 끊는 지점 ③표적 장기 ④부작용 기전 ⑤보상 반응 ⑥발현·지속 시간 6단으로 · 계열별 모식도 · 문장마다 출처·확실도 · FDA 라벨·해외 SmPC·식약처 허가사항·PubMed 556건 · 검토 전 베타",
       "group": "A",
       "accent": "#6b4fa0",
       "tag": "기전",
       "beta": true,
-      "keywords": "비뇨기 전립선비대증 과민성방광 약리기전 생리기전 작용기전 기전 약물기전 pharmacology mechanism 부작용기전 약동학 반감기 단백결합 내성기전 보상반응 모식도 계열 약효군 FDA라벨 PubMed 확실도 베타",
+      "keywords": "진통제 소염제 해열제 NSAID 비스테로이드성소염진통제 아세트아미노펜 비뇨기 전립선비대증 과민성방광 약리기전 생리기전 작용기전 기전 약물기전 pharmacology mechanism 부작용기전 약동학 반감기 단백결합 내성기전 보상반응 모식도 계열 약효군 FDA라벨 PubMed 확실도 베타",
       "contentUpdated": "2026-12-21"
     }
   ]
