@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const filename = process.argv[2] || path.join(__dirname, '../public/guides/physio.html');
-const offline = /review\.v/.test(filename);
+const offline = /review\.v|physio-v\d+\.\d+\.html$/.test(filename);
 const html = fs.readFileSync(filename, 'utf8');
 const errors = [];
 const log = new VirtualConsole().on('jsdomError', err => {
@@ -89,7 +89,13 @@ async function check() {
   await traverse('forward','#drug:insulin_lispro'); assert.equal(selected(),'drug:insulin_lispro');
   click('#tab-src'); assert.ok(id('pane-src').classList.contains('on'));
   click('#tab-lib'); assert.equal(selected(),'drug:insulin_lispro');
-  click('#tab-rev'); click('#pane-rev .rvh a');
+  click('#tab-rev');
+  for(const top of ['tx:cv','all']) {
+    click('#revFilter [data-top="'+top+'"]');
+    assert.equal(find('#revFilter [aria-pressed="true"]').dataset.top,top);
+    assert.equal(all('#revFilter [aria-pressed="true"]').length,1);
+  }
+  click('#pane-rev .rvh a');
   assert.ok(id('pane-lib').classList.contains('on'));assert.ok(active());
   input('인슐린 글라진');
   assert.ok(!id('physio:insulin').classList.contains('hidden'));
@@ -116,11 +122,48 @@ async function check() {
     assert.ok(id('link-feedback').textContent.includes('소속'));
   }
   click('#certFilter [data-cert="미상"]');
+  assert.equal(find('#certFilter [aria-pressed="true"]').dataset.cert,'미상');
   assert.ok(all('#pane-lib .sent.hidden').length>0);
   jump('physio:insulin');
   assert.equal(all('#pane-lib .sent.hidden').length,0);
   jump('tx:cv.lipid'); assert.ok(find('[data-mid="tx:cv.lipid"]:not(.hidden)'));
   jump('drug:ezetimibe'); assert.equal(active(),'physio:cholesterol_absorption_inhibitor');
+  if (find('.shortcut[data-jump="tx:cv.lipid"]')) {
+    assert.equal(selected(),'drug:ezetimibe');
+    assert.ok(id(selected()).textContent.includes('IMPROVE-IT'));
+    click('.card.open .xlink[data-jump="drug:fenofibrate"]');
+    assert.equal(selected(),'drug:fenofibrate');
+    assert.equal(active(),'physio:fibrate');
+    assert.equal(find('.card.open a[href$="/10.1056/NEJMx100016"]').textContent,'정정문');
+    click('.card.open .xlink[data-jump="drug:simvastatin"]');
+    assert.equal(selected(),'drug:simvastatin');
+    click('.card.open .xlink[data-jump="drug:gemfibrozil"]');
+    assert.equal(selected(),'drug:gemfibrozil');
+    click('.card.open .xlink[data-jump="drug:repaglinide"]');
+    assert.equal(selected(),'drug:repaglinide');
+    jump('physio:pcsk9_mab');
+    click('.card.open .xlink[data-jump="physio:pcsk9_sirna"]');
+    assert.equal(active(),'physio:pcsk9_sirna');
+    assert.ok(id(active()).textContent.includes('ORION-5'));
+    for (const [ko, key] of [
+      ['아토르바스타틴','atorvastatin'], ['로수바스타틴','rosuvastatin'],
+      ['피타바스타틴','pitavastatin'], ['프라바스타틴','pravastatin'],
+      ['심바스타틴','simvastatin'], ['로바스타틴','lovastatin'],
+      ['에볼로쿠맙','evolocumab'], ['알리로쿠맙','alirocumab'],
+      ['인클리시란','inclisiran'], ['에제티미브','ezetimibe'],
+      ['벰페도산','bempedoic_acid'], ['페노피브레이트','fenofibrate'],
+      ['겜피브로질','gemfibrozil'], ['이코사펜트 에틸','icosapent_ethyl'], ['오메가3','omega3'],
+    ]) {
+      input(ko);
+      id('q').dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      assert.equal(selected(),'drug:'+key,ko);
+      assert.equal(win.location.hash,'#drug:'+key);
+    }
+    click('#crumb .reader-action'); await tick();
+    assert.equal(copied,(offline?'':'https://cdguide.kr/guides/physio')+'#drug:omega3');
+    input(''); click('.shortcut[data-jump="tx:cv.lipid"]');
+    assert.equal(win.location.hash,'#tx:cv.lipid');
+  }
   jump('drug:invalid_x');assert.equal(active(),undefined);assert.ok(id('v-top').classList.contains('on'));
   jump('%xx');assert.ok(id('link-feedback').textContent.includes('찾지 못'));
   jump('drug:insulin_glargine'); await tick();
