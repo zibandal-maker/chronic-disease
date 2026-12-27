@@ -259,7 +259,7 @@ async function check() {
     click('.card.open .xlink[data-jump="tx:cv.hf"]');
     assert.equal(win.location.hash,'#tx:cv.hf');
     jump('physio:pde_adenosine_platelet');
-    const prior=all('#pane-lib .prior-wording');
+    const prior=all('#pane-lib .clsgrp[data-mid="tx:hem.ap"] .prior-wording');
     assert.equal(prior.length,9);
     for (const box of prior) {
       assert.ok(!box.open && box.previousElementSibling?.matches('[data-context]'));
@@ -290,6 +290,125 @@ async function check() {
     assert.ok(find('.card.open a[href$="/38749032/"]'));
     click('.card.open .xlink[data-jump="drug:heparin"]');
     assert.equal(selected(),'drug:heparin');
+  }
+  const hasBd = !!find('.shortcut[data-jump="tx:resp.bd"]');
+  const hasAi = !!find('.shortcut[data-jump="tx:resp.ai"]');
+  const hasCough = !!find('.shortcut[data-jump="tx:resp.cough"]');
+  function checkCorrections(key, count) {
+    const boxes=all('#pane-lib .clsgrp[data-mid="'+key+'"] details.prior-wording');
+    assert.equal(boxes.length,count,key);
+    for (const box of boxes) {
+      const note=box.previousElementSibling;
+      assert.ok(note.matches('[data-context]') && note.textContent.includes('정정 · '),key);
+      assert.ok(note.querySelector('a.srcchip[href]') && box.querySelector('a.srcchip[href]'));
+      assert.equal(box.open,false);
+      box.querySelector('summary').click();
+      assert.ok(box.open);
+      box.querySelector('summary').click();
+      assert.ok(!box.open);
+    }
+  }
+  if (hasBd) {
+    checkReadingPath('tx:resp.bd', [
+      ['살부타몰','salbutamol'], ['알부테롤','salbutamol'], ['테르부탈린','terbutaline'],
+      ['프로카테롤','procaterol'], ['포르모테롤','formoterol'], ['살메테롤','salmeterol'],
+      ['인다카테롤','indacaterol'], ['빌란테롤','vilanterol'], ['올로다테롤','olodaterol'],
+      ['이프라트로퓸','ipratropium'], ['티오트로퓸','tiotropium'], ['티오트로피움','tiotropium'],
+      ['글리코피로니움','glycopyrronium'], ['유메클리디늄','umeclidinium'], ['아클리디늄','aclidinium'],
+      ['테오필린','theophylline'], ['아미노필린','aminophylline'], ['테오브로민','theobromine'],
+    ], [
+      ['physio:saba','58명 중 31명','7bdda27b-e123'],
+      ['physio:saba','피하주사 0.5 mg','5d79e3a0-a83e'],
+      ['physio:laba','급속내성','1357550'],
+      ['physio:sama','1.6%','ae462cd6-615b'],
+      ['physio:lama','두 번에 걸쳐','c6343458-617b'],
+      ['drug:tiotropium','같은 캡슐에서 두 번','7b656b14-fcaa'],
+      ['physio:methylxanthine','유리 테오필린','882657ae-e15b'],
+    ]);
+    checkCorrections('tx:resp.bd',3);
+    jump('drug:salbutamol');
+    click('.card.open .xlink[data-jump="physio:loop_diuretic"]');
+    assert.equal(active(),'physio:loop_diuretic');
+    jump('drug:formoterol');
+    click('.card.open .xlink[data-jump="drug:budesonide"]');
+    assert.equal(selected(),'drug:budesonide');
+  }
+  if (hasAi) {
+    checkReadingPath('tx:resp.ai', [
+      ['부데소니드','budesonide'], ['플루티카손 프로피오네이트','fluticasone_propionate'],
+      ['플루티카손 푸로에이트','fluticasone_furoate'], ['베클로메타손','beclomethasone'],
+      ['시클레소니드','ciclesonide'], ['모메타손','mometasone'], ['몬테루카스트','montelukast'],
+      ['프란루카스트','pranlukast'], ['자피르루카스트','zafirlukast'], ['오말리주맙','omalizumab'],
+      ['메폴리주맙','mepolizumab'], ['레슬리주맙','reslizumab'], ['벤랄리주맙','benralizumab'],
+      ['데페모키맙','depemokimab'], ['두필루맙','dupilumab'], ['테제펠루맙','tezepelumab'],
+    ], [
+      ['physio:ics','평균 1.2 cm','22938716'],
+      ['physio:ltra','몬테루카스트 경고','fda-requires-boxed-warning'],
+      ['physio:biologic_ige','투여 전 총 IgE','7f6a2191-adfb'],
+      ['physio:biologic_ige','34/68명 대 28/69명','17250692'],
+      ['physio:biologic_il5','희귀의약품 지정','EPAR/exdensur'],
+      ['physio:biologic_il5','별도 박스 경고는 없다','da6aca1a-19ed'],
+      ['physio:biologic_il5','금기와 과민반응 경고','053b9158-2a5b'],
+      ['drug:depemokimab','교체 급여','41738176'],
+      ['physio:biologic_il4r','이동하는 신호','35350765'],
+      ['physio:biologic_il4r','결막염과 기저 질환','30851191'],
+      ['physio:biologic_il4r','6~11세','595f437d-2729'],
+      ['physio:biologic_tslp','전체 0.44','33979488'],
+    ]);
+    checkCorrections('tx:resp.ai',5);
+    jump('drug:depemokimab');
+    click('.card.open .xlink[data-jump="drug:mepolizumab"]');
+    assert.equal(selected(),'drug:mepolizumab');
+    jump('drug:zafirlukast');
+    click('.card.open .xlink[data-jump="drug:warfarin"]');
+    assert.equal(selected(),'drug:warfarin');
+  }
+  if (hasCough) {
+    checkReadingPath('tx:resp.cough', [
+      ['코데인','codeine'], ['덱스트로메토르판','dextromethorphan'], ['클로페라스틴','cloperastine'],
+      ['벤프로페린','benproperine'], ['지페프롤','zipeprol'], ['노스카핀','noscapine'],
+      ['레보드로프로피진','levodropropizine'], ['옥솔아민','oxolamine'], ['옥솔라민','oxolamine'],
+      ['구아이페네신','guaifenesin'], ['아세틸시스테인','acetylcysteine'], ['에르도스테인','erdosteine'],
+      ['소브레롤','sobrerol'], ['카르보시스테인','carbocisteine'], ['브롬헥신','bromhexine'], ['암브록솔','ambroxol'],
+    ], [
+      ['physio:antitussive_central_opioid','12~17세','ab0d0c01-34e8'],
+      ['physio:antitussive_central_opioid','5일 이내','5819bdf7-300e'],
+      ['physio:antitussive_central_nonopioid','소아 100명','15231978'],
+      ['physio:antitussive_central_nonopioid','벤프로페린','12567913'],
+      ['physio:antitussive_peripheral','디히드로코데인군 22%','9701421'],
+      ['drug:oxolamine','10세 미만','2716683'],
+      ['physio:expectorant','378명','24003241'],
+      ['physio:mucolytic','전체 악화율','39349461'],
+      ['drug:erdosteine','활성 대사체 M1','product/287/smpc'],
+      ['physio:mucoregulator','11일 시험','4915361'],
+    ]);
+    checkCorrections('tx:resp.cough',3);
+    jump('drug:noscapine');
+    click('.card.open .xlink[data-jump="drug:warfarin"]');
+    assert.equal(selected(),'drug:warfarin');
+    jump('drug:acetylcysteine');
+    click('.card.open .xlink[data-jump="tx:resp.bd"]');
+    assert.equal(win.location.hash,'#tx:resp.bd');
+  }
+  if (hasBd) {
+    // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
+    const copies=all('#pane-rev [data-context]');
+    assert.equal(copies.length,hasCough ? 11 : hasAi ? 9 : 5);
+    assert.equal(all('#pane-rev details.prior-wording').length,hasCough ? 3 : hasAi ? 2 : 0);
+    for (const note of copies) {
+      const matches=all('#pane-lib [data-context="'+note.dataset.context+'"]')
+        .filter(n=>n.textContent===note.textContent);
+      assert.equal(matches.length,1,note.dataset.context);
+      const box=note.nextElementSibling;
+      const isCorrection=note.querySelector('strong').textContent.startsWith('정정 · ');
+      assert.equal(!!box?.matches('details.prior-wording'),isCorrection);
+      assert.deepEqual([...note.querySelectorAll('a.srcchip')].map(a=>a.href),
+        [...matches[0].querySelectorAll('a.srcchip')].map(a=>a.href));
+      if (isCorrection) {
+        assert.ok(!box.open && box.querySelector('summary') && box.querySelector('a.srcchip[href]'));
+        assert.equal(box.textContent,matches[0].nextElementSibling.textContent);
+      }
+    }
   }
   jump('drug:invalid_x');assert.equal(active(),undefined);assert.ok(id('v-top').classList.contains('on'));
   jump('%xx');assert.ok(id('link-feedback').textContent.includes('찾지 못'));
