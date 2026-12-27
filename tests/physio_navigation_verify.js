@@ -180,7 +180,7 @@ async function check() {
       const note=all('#pane-lib [data-context="'+owner+'"]').filter(n=>n.textContent.includes(words));
       assert.equal(note.length,1,owner+' '+words);
       assert.ok(note[0].querySelector('a.srcchip[href*="'+src+'"]'),owner+' '+src);
-      assert.ok(note[0].closest('li.sent').querySelector('.tx > .srcs'),owner+' 기존 인용');
+      assert.ok(note[0].closest('li.sent').querySelector('.tx > .srcs, .tx > details > .srcs'),owner+' 기존 인용');
     }
   }
   if (find('.shortcut[data-jump="tx:cv.diur"]')) {
@@ -223,6 +223,73 @@ async function check() {
     assert.equal(selected(),'drug:rosuvastatin');
     jump('physio:sgc_stimulator');
     assert.ok(find('.card.open a[href$="/41352970/"]'),'VICTOR 정정 공지');
+  }
+  if (find('.shortcut[data-jump="tx:hem.ac"]')) {
+    checkReadingPath('tx:hem.ac', [
+      ['아픽사반','apixaban'], ['리바록사반','rivaroxaban'], ['에독사반','edoxaban'],
+      ['다비가트란','dabigatran'], ['와파린','warfarin'], ['헤파린','heparin'],
+      ['에녹사파린','enoxaparin'], ['폰다파리눅스','fondaparinux'], ['아벨라시맙','abelacimab'],
+      ['아순덱시안','asundexian'], ['밀벡시안','milvexian'],
+    ], [
+      ['drug:rivaroxaban','반감기 두 번','d0e105f6-28f3'],
+      ['drug:apixaban','미국 판매','update-safety-andexxa'],
+      ['physio:heparin_ufh','시약과 장비','42162738'],
+      ['physio:lmwh','332명 중 9명','7715641'],
+      ['physio:fxi_inhibitor','LIBREXIA-ACS','42670965'],
+    ]);
+    click('.card.open .xlink[data-jump="tx:hem.ap"]');
+    assert.equal(win.location.hash,'#tx:hem.ap');
+  }
+  if (find('.shortcut[data-jump="tx:hem.ap"]')) {
+    checkReadingPath('tx:hem.ap', [
+      ['클로피도그렐','clopidogrel'], ['프라수그렐','prasugrel'], ['티카그렐러','ticagrelor'],
+      ['티로피반','tirofiban'], ['아스피린','aspirin'], ['디피리다몰','dipyridamole'],
+      ['실로스타졸','cilostazol'],
+    ], [
+      ['physio:p2y12_irreversible','전령 RNA','9576921'],
+      ['physio:p2y12_reversible','일부 단백질','9576921'],
+      ['physio:gp2b3a','일부 단백질','9576921'],
+      ['physio:cox_inhibitor_platelet','Bcl-3','9576921'],
+      ['physio:cox_inhibitor_platelet','새 COX-1 합성','16484611'],
+      ['physio:pde_adenosine_platelet','일부 단백질','9576921'],
+      ['physio:pde_adenosine_platelet','cGMP 분해효소','f07c8535-f9fb'],
+      ['physio:pde_adenosine_platelet','100인년당','92222dd3-7802'],
+      ['physio:pde3_inhibitor','일부 단백질','9576921'],
+    ]);
+    click('.card.open .xlink[data-jump="tx:cv.hf"]');
+    assert.equal(win.location.hash,'#tx:cv.hf');
+    jump('physio:pde_adenosine_platelet');
+    const prior=all('#pane-lib .prior-wording');
+    assert.equal(prior.length,9);
+    for (const box of prior) {
+      assert.ok(!box.open && box.previousElementSibling?.matches('[data-context]'));
+      assert.ok(box.previousElementSibling.textContent.includes('정정 · '));
+      assert.ok(box.querySelector('summary') && box.querySelector('a.srcchip[href]'));
+    }
+    const head=prior.find(box=>box.textContent.includes('28.25%'));
+    assert.ok(head?.previousElementSibling.textContent.includes('647/1,650명(39%)'));
+    head.querySelector('summary').click();
+    assert.ok(head.open);
+    head.querySelector('summary').click();
+    assert.ok(!head.open);
+  }
+  if (find('.shortcut[data-jump="tx:hem.rev"]')) {
+    checkReadingPath('tx:hem.rev', [
+      ['이다루시주맙','idarucizumab'], ['안덱사넷 알파','andexanet_alfa'], ['4인자 PCC','pcc_4f'],
+      ['활성화 PCC','apcc_feiba'], ['프로타민','protamine'], ['피토나디온','vitamin_k'],
+    ], [
+      ['physio:reversal_decoy_fxa','유럽의 조건부 허가','EPAR/ondexxya'],
+      ['physio:vitamin_k_repletion','INR 개선에 1~8시간','ddd351d3-8b9e'],
+    ]);
+    click('.card.open .xlink[data-jump="drug:warfarin"]');
+    assert.equal(selected(),'drug:warfarin');
+    click('.card.open .xlink[data-jump="physio:factor_concentrate"]');
+    assert.equal(active(),'physio:factor_concentrate');
+    jump('drug:andexanet_alfa');
+    assert.ok(find('.card.open a[href$="/183674/download"]'));
+    assert.ok(find('.card.open a[href$="/38749032/"]'));
+    click('.card.open .xlink[data-jump="drug:heparin"]');
+    assert.equal(selected(),'drug:heparin');
   }
   jump('drug:invalid_x');assert.equal(active(),undefined);assert.ok(id('v-top').classList.contains('on'));
   jump('%xx');assert.ok(id('link-feedback').textContent.includes('찾지 못'));
