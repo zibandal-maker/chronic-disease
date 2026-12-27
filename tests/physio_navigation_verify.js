@@ -393,7 +393,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36]};
     const latest=all('.update-set').at(-1)?.dataset.edition;
     const [contextCount,correctionCount]=latest ? totals[latest] :
       [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
@@ -419,6 +419,7 @@ async function check() {
     const expected=[
       [63,5,8], [64,8,11], [65,4,13],
       [66,8,15], [67,2,12], [68,7,11],
+      [69,7,14], [70,4,14], [71,6,11],
     ];
     assert.deepEqual(editions.map(e=>[Number(e.dataset.edition),
       e.querySelectorAll('.update-drug').length,e.querySelectorAll('.update-class').length]),
@@ -460,6 +461,23 @@ async function check() {
       searchDrug('답토마이신','daptomycin');
       searchDrug('포스포마이신','fosfomycin');
       searchDrug('졸리플로다신','zoliflodacin');
+    }
+    if (find('.update-set[data-edition="69"]')) {
+      searchDrug('미카펀진','micafungin');
+      searchDrug('프라지콴텔','praziquantel');
+      searchDrug('프리마퀸','primaquine');
+    }
+    if (find('.update-set[data-edition="70"]')) {
+      assert.ok(find('#pane-lib [data-context="drug:bulevirtide"] a.srcchip[href*="fda-approves-first-treatment-chronic-hepatitis"]'));
+      searchDrug('발록사비르','baloxavir');
+      searchDrug('렘데시비르','remdesivir');
+      searchDrug('불레비르타이드','bulevirtide');
+    }
+    if (find('.update-set[data-edition="71"]')) {
+      assert.ok(find('#pane-lib [data-context="physio:activin_ligand_trap"] a.srcchip[href*="39038479"]'));
+      searchDrug('수티믈리맙','sutimlimab');
+      searchDrug('루스파터셉트','luspatercept');
+      searchDrug('리툭시맙','rituximab');
     }
     input('');
   }
