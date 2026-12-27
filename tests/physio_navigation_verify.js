@@ -164,6 +164,66 @@ async function check() {
     input(''); click('.shortcut[data-jump="tx:cv.lipid"]');
     assert.equal(win.location.hash,'#tx:cv.lipid');
   }
+  function searchDrug(name, key) {
+    input(name);
+    id('q').dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    assert.equal(selected(),'drug:'+key,name);
+    assert.equal(win.location.hash,'#drug:'+key);
+  }
+  function checkReadingPath(key, items, notes) {
+    const selector='.shortcut[data-jump="'+key+'"]';
+    input(''); click(selector);
+    assert.equal(win.location.hash,'#'+key);
+    assert.ok(find('.clsgrp[data-mid="'+key+'"]:not(.hidden)'));
+    for (const item of items) searchDrug(...item);
+    for (const [owner, words, src] of notes) {
+      const note=all('#pane-lib [data-context="'+owner+'"]').filter(n=>n.textContent.includes(words));
+      assert.equal(note.length,1,owner+' '+words);
+      assert.ok(note[0].querySelector('a.srcchip[href*="'+src+'"]'),owner+' '+src);
+      assert.ok(note[0].closest('li.sent').querySelector('.tx > .srcs'),owner+' 기존 인용');
+    }
+  }
+  if (find('.shortcut[data-jump="tx:cv.diur"]')) {
+    checkReadingPath('tx:cv.diur', [
+      ['피네레논','finerenone'], ['HCTZ','hydrochlorothiazide'], ['클로르탈리돈','chlorthalidone'],
+      ['인다파미드','indapamide'], ['푸로세미드','furosemide'], ['토라세미드','torsemide'],
+      ['부메타니드','bumetanide'], ['스피로놀락톤','spironolactone'], ['에플레레논','eplerenone'],
+      ['에사크세레논','esaxerenone'], ['아밀로라이드','amiloride'], ['아세타졸아미드','acetazolamide'],
+      ['파티로머','patiromer'], ['SZC','sodium_zirconium_cyclosilicate'],
+    ], [
+      ['physio:ns_mra','일시 보류','fc726765-5d5a'],
+      ['physio:ns_mra_esax','감량하거나','33239409'],
+      ['physio:ns_mra_esax','25명','35976603'],
+      ['physio:enac_blocker','6~9시간','e0cc2d44-436a'],
+      ['physio:potassium_binder','예외','bf002984-d6c9'],
+      ['drug:sodium_zirconium_cyclosilicate','746명','8833d6e6-33ab'],
+    ]);
+    click('.card.open .xlink[data-jump="drug:spironolactone"]');
+    assert.equal(selected(),'drug:spironolactone');
+    click('.card.open .xlink[data-jump="drug:amiloride"]');
+    assert.equal(selected(),'drug:amiloride');
+  }
+  if (find('.shortcut[data-jump="tx:cv.hf"]')) {
+    checkReadingPath('tx:cv.hf', [
+      ['사쿠비트릴/발사르탄','sacubitril_valsartan'], ['이바브라딘','ivabradine'],
+      ['디곡신','digoxin'], ['디기톡신','digitoxin'], ['베리시구앗','vericiguat'],
+      ['이소소르비드이질산염','isosorbide_dinitrate'], ['타파미디스','tafamidis'],
+      ['아코라미디스','acoramidis'], ['부트리시란','vutrisiran'],
+    ], [
+      ['physio:arni','항상 오르는','30846338'],
+      ['drug:sacubitril_valsartan','36시간','000dc81d-ab91'],
+      ['physio:if_inhibitor','심실 부정맥','92018a65-38f6'],
+      ['physio:cardiac_glycoside','낮은 농도','f6c7ca21-1c76'],
+      ['physio:sgc_stimulator','탐색적','26547357'],
+      ['physio:sgc_stimulator','저혈압 위험','17056d73-1b1b'],
+    ]);
+    click('.card.open .xlink[data-jump="physio:ttr_stabilizer"]');
+    assert.equal(active(),'physio:ttr_stabilizer');
+    click('.card.open .xlink[data-jump="drug:rosuvastatin"]');
+    assert.equal(selected(),'drug:rosuvastatin');
+    jump('physio:sgc_stimulator');
+    assert.ok(find('.card.open a[href$="/41352970/"]'),'VICTOR 정정 공지');
+  }
   jump('drug:invalid_x');assert.equal(active(),undefined);assert.ok(id('v-top').classList.contains('on'));
   jump('%xx');assert.ok(id('link-feedback').textContent.includes('찾지 못'));
   jump('drug:insulin_glargine'); await tick();
