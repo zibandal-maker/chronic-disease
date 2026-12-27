@@ -393,8 +393,12 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    assert.equal(copies.length,hasCough ? 11 : hasAi ? 9 : 5);
-    assert.equal(all('#pane-rev details.prior-wording').length,hasCough ? 3 : hasAi ? 2 : 0);
+    const totals={63:[15,3],64:[21,5],65:[26,8]};
+    const latest=all('.update-set').at(-1)?.dataset.edition;
+    const [contextCount,correctionCount]=latest ? totals[latest] :
+      [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
+    assert.equal(copies.length,contextCount);
+    assert.equal(all('#pane-rev details.prior-wording').length,correctionCount);
     for (const note of copies) {
       const matches=all('#pane-lib [data-context="'+note.dataset.context+'"]')
         .filter(n=>n.textContent===note.textContent);
@@ -409,6 +413,38 @@ async function check() {
         assert.equal(box.textContent,matches[0].nextElementSibling.textContent);
       }
     }
+  }
+  if (find('.update-set[data-edition="63"]')) {
+    const editions=all('.update-set');
+    const expected=[
+      [63,5,8], [64,8,11], [65,4,13],
+    ];
+    assert.deepEqual(editions.map(e=>[Number(e.dataset.edition),
+      e.querySelectorAll('.update-drug').length,e.querySelectorAll('.update-class').length]),
+      expected.filter(([v])=>v<=Number(editions.at(-1).dataset.edition)));
+    const targets=all('.update-set a[data-jump]');
+    assert.equal(new Set(targets.map(a=>a.dataset.jump)).size,targets.length);
+    for (const a of targets) assert.equal(a.getAttribute('href'),'#'+a.dataset.jump);
+    input(''); click('.updates > summary');
+    assert.ok(find('.updates').open);
+    click('.update-drug[data-jump="drug:famotidine"]');
+    assert.equal(selected(),'drug:famotidine');
+    click('.update-set[data-edition="63"] details > summary');
+    click('.update-class[data-jump="physio:ppi"]');
+    assert.equal(win.location.hash,'#physio:ppi');
+    searchDrug('수크랄페이트','sucralfate');
+    searchDrug('프루칼로프라이드','prucalopride');
+    if (find('.update-set[data-edition="64"]')) {
+      searchDrug('부스코판','hyoscine_butylbromide');
+      searchDrug('차전자피','psyllium');
+      searchDrug('도큐세이트나트륨','docusate');
+    }
+    if (find('.update-set[data-edition="65"]')) {
+      searchDrug('스멕타이트','diosmectite');
+      searchDrug('하이드라섹','racecadotril');
+      searchDrug('리팍시민','rifaximin');
+    }
+    input('');
   }
   jump('drug:invalid_x');assert.equal(active(),undefined);assert.ok(id('v-top').classList.contains('on'));
   jump('%xx');assert.ok(id('link-feedback').textContent.includes('찾지 못'));
