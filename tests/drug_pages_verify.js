@@ -58,6 +58,7 @@ for (const id of DP.PAGES) {
 
   // 3) SEO
   ok(html.includes(`<link rel="canonical" href="${SITE}/drug/${id}">`), `${id}: canonical`);
+  ok(html.includes(`href="/guides/physio#drug:${id}"`), `${id}: 기전 설명 링크`);
   const lds = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
   const page = lds.find(x => x['@type'] === 'MedicalWebPage');
   ok(page && page.lastReviewed === DP.VERIFIED && page.about && page.about['@type'] === 'Drug' && page.about.alternateName.includes(ko), `${id}: JSON-LD MedicalWebPage/Drug`);
@@ -88,6 +89,7 @@ ok(strip(pages[a], a) !== strip(pages[b], b), '다파·엠파 페이지가 이�
     ok(html.includes(`href="/drug/${id}"`), `계열: /drug/${id} 링크 없음`);
   }
   ok(html.includes(`<link rel="canonical" href="${SITE}/class/sglt2i">`), '계열: canonical');
+  ok(html.includes('href="/guides/physio#physio:sglt2_inhibitor"'), '계열: 기전 설명 링크');
   ok(!D.dm.pairs.includes('dpp4i|sglt2i') === t.includes('DPP-4 억제제의 2제 병용은 급여되지 않습니다'), '계열: DPP-4 2제 문구가 DATA와 다르다');
 }
 
