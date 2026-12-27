@@ -129,6 +129,12 @@ function dmReimb(D, code) {
 }
 function guideLink(REG, id) { const g = REG.guides.find(x => x.id === id); return `<a href="/guides/${esc(g.out.replace(/\.html$/, ''))}">${esc(g.title)} 처방가이드</a>`; }
 function dmGuidelineName(REG) { return String(REG.guides.find(g => g.id === 'dm').guideline).split(' · ')[0]; }
+function physioLink(REG, key, label) {
+  const page = REG.guides.find(g => g.id === 'physio');
+  if (!page) return '';
+  const slug = page.out.replace(/\.html$/, '');
+  return `<li><a href="/guides/${esc(slug)}#${esc(key)}">${esc(label)} · 기전 설명</a> (검토 전 베타)</li>`;
+}
 
 // ── 4. 페이지 껍데기 ─────────────────────────────────────────────
 const CSS = `
@@ -297,6 +303,7 @@ ${notices.map(n => `<li>심평원 ${esc(n.label)} (${esc(n.date)} 시행)${n.id 
 </ul>
 <h2>관련 가이드</h2>
 <ul><li>${guideLink(REG, 'dm')}</li><li>${guideLink(REG, 'hf')}</li><li>${guideLink(REG, 'ckd')}</li>
+${physioLink(REG, 'drug:' + id, ko)}
 <li><a href="/class/sglt2i">SGLT2 억제제 계열 비교</a></li>
 ${other ? `<li><a href="/drug/${other}">${esc(koName(D, other))}</a></li>` : ''}</ul>`;
 
@@ -354,6 +361,7 @@ ${recs.map(r => `<li>ESC 2026 심부전: ${esc(clean(r.text))} (${esc(r.grade)}/
 <ul><li>이상반응: ${esc(clean(c.ae))}</li><li>금기·주의: ${esc(clean(c.contra))}</li></ul>
 <h2>관련 페이지</h2>
 <ul>${PAGES.map(id => `<li><a href="/drug/${id}">${esc(koName(D, id))}</a></li>`).join('')}
+${physioLink(REG, 'physio:sglt2_inhibitor', 'SGLT2 억제제')}
 <li>${guideLink(REG, 'dm')}</li><li>${guideLink(REG, 'hf')}</li><li>${guideLink(REG, 'ckd')}</li></ul>`;
   const slug = '/class/sglt2i';
   const ld = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: title, url: SITE + slug, inLanguage: 'ko',

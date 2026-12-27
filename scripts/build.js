@@ -200,7 +200,10 @@ function injectBackTrap(html){
   const m=html.match(/<\/body>/i);
   if(!m){ return html; }
   const idx=html.lastIndexOf(m[0]);
-  return html.slice(0,idx)+PORTAL_VIEWER+BACKTRAP+'\n'+html.slice(idx);
+  // v0.53 생리 기전 도서관은 ID별 주소와 뒤로가기를 직접 관리한다.
+  // 공용 그림 뷰어는 유지하고, 같은 뒤로가기에서 두 번 이동하지 않도록 한다.
+  const trap = /<body\b[^>]*\bdata-physio-history="id"/i.test(html) ? '' : BACKTRAP;
+  return html.slice(0,idx)+PORTAL_VIEWER+trap+'\n'+html.slice(idx);
 }
 
 function findSrc(filename) {
