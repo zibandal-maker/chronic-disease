@@ -393,7 +393,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17]};
     const latest=all('.update-set').at(-1)?.dataset.edition;
     const [contextCount,correctionCount]=latest ? totals[latest] :
       [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
@@ -418,6 +418,7 @@ async function check() {
     const editions=all('.update-set');
     const expected=[
       [63,5,8], [64,8,11], [65,4,13],
+      [66,8,15], [67,2,12], [68,7,11],
     ];
     assert.deepEqual(editions.map(e=>[Number(e.dataset.edition),
       e.querySelectorAll('.update-drug').length,e.querySelectorAll('.update-class').length]),
@@ -443,6 +444,22 @@ async function check() {
       searchDrug('스멕타이트','diosmectite');
       searchDrug('하이드라섹','racecadotril');
       searchDrug('리팍시민','rifaximin');
+    }
+    if (find('.update-set[data-edition="66"]')) {
+      searchDrug('UDCA','ursodeoxycholic_acid');
+      searchDrug('스코폴라민','scopolamine');
+      searchDrug('오메프라졸','omeprazole');
+    }
+    if (find('.update-set[data-edition="67"]')) {
+      searchDrug('아즈트레오남','aztreonam');
+      searchDrug('클린다마이신','clindamycin');
+      searchDrug('나프실린','nafcillin');
+    }
+    if (find('.update-set[data-edition="68"]')) {
+      assert.ok(find('#pane-lib [data-context="drug:zoliflodacin"] a.srcchip[href*="fda-approves-two-oral-therapies"]'));
+      searchDrug('답토마이신','daptomycin');
+      searchDrug('포스포마이신','fosfomycin');
+      searchDrug('졸리플로다신','zoliflodacin');
     }
     input('');
   }
