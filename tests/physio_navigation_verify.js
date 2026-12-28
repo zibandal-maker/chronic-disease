@@ -404,7 +404,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75]};
     const latest=all('.update-set').at(-1)?.dataset.edition;
     const [contextCount,correctionCount]=latest ? totals[latest] :
       [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
@@ -432,7 +432,7 @@ async function check() {
       [66,8,15], [67,2,12], [68,7,11],
       [69,7,14], [70,4,14], [71,6,11],
       [72,0,14], [73,7,15], [74,0,15],
-      [75,19,0], [76,25,0], [77,27,0], [78,22,0],
+      [75,19,0], [76,25,0], [77,27,0], [78,22,0], [79,14,0],
     ];
     assert.deepEqual(editions.map(e=>[Number(e.dataset.edition),
       e.querySelectorAll('.update-drug').length,e.querySelectorAll('.update-class').length]),
@@ -507,6 +507,14 @@ async function check() {
       searchDrug('이미퀴모드','imiquimod');
       searchDrug('플루오로우라실','fluorouracil');
       searchDrug('살리실산','salicylic_acid');
+    }
+    if (find('.update-set[data-edition="79"]')) {
+      searchDrug('시메티콘','simethicone');
+      searchDrug('락툴로스','lactulose');
+      searchDrug('피코설페이트','sodium_picosulfate');
+      searchDrug('산화마그네슘','magnesium_oxide');
+      searchDrug('소르비톨','sorbitol');
+      assert.ok(id('drug:ramosetron').textContent.includes('성별에 따라'));
     }
     if (find('.update-set[data-edition="78"]')) {
       searchDrug('일라프라졸','ilaprazole');
