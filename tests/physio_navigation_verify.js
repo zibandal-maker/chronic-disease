@@ -404,7 +404,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65]};
     const latest=all('.update-set').at(-1)?.dataset.edition;
     const [contextCount,correctionCount]=latest ? totals[latest] :
       [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
@@ -432,6 +432,7 @@ async function check() {
       [66,8,15], [67,2,12], [68,7,11],
       [69,7,14], [70,4,14], [71,6,11],
       [72,0,14], [73,7,15], [74,0,15],
+      [75,19,0],
     ];
     assert.deepEqual(editions.map(e=>[Number(e.dataset.edition),
       e.querySelectorAll('.update-drug').length,e.querySelectorAll('.update-class').length]),
@@ -506,6 +507,14 @@ async function check() {
       searchDrug('이미퀴모드','imiquimod');
       searchDrug('플루오로우라실','fluorouracil');
       searchDrug('살리실산','salicylic_acid');
+    }
+    if (find('.update-set[data-edition="75"]')) {
+      searchDrug('메트포르민','metformin');
+      searchDrug('제미글립틴','gemigliptin');
+      searchDrug('테네리글립틴','teneligliptin');
+      searchDrug('세마글루타이드','semaglutide');
+      searchDrug('글리부라이드','glibenclamide');
+      assert.ok(id('drug:semaglutide').textContent.includes('SUSTAIN-6'));
     }
     if (find('.update-set[data-edition="74"]')) {
       assert.ok(find('#pane-lib [data-context="drug:ipratropium_nasal"] a.srcchip[href*="6493c00f-2306-2cb6-9624-4ea678f66576"]'));
