@@ -325,7 +325,18 @@ async function check() {
       ['drug:tiotropium','같은 캡슐에서 두 번','7b656b14-fcaa'],
       ['physio:methylxanthine','유리 테오필린','882657ae-e15b'],
     ]);
-    checkCorrections('tx:resp.bd',3);
+    const has74=!!find('.update-set[data-edition="74"]');
+    checkCorrections('tx:resp.bd',has74 ? 10 : 3);
+    if (has74) {
+      // v0.74의 7개 정정이 계열 2곳과 성분 1곳에 각각 한 번씩 붙는지 확인한다.
+      for (const [owner,n] of [['physio:nonselective_adrenergic_nebulized',2],
+        ['physio:pde3_pde4_dual_inhaled',3],['drug:ensifentrine',2]]) {
+        const notes=all('#pane-lib .clsgrp[data-mid="tx:resp.bd"] [data-context="'+owner+'"] + details.prior-wording')
+          .map(box=>box.previousElementSibling.textContent);
+        assert.equal(notes.length,n,owner);
+        assert.equal(new Set(notes).size,n,owner);
+      }
+    }
     jump('drug:salbutamol');
     click('.card.open .xlink[data-jump="physio:loop_diuretic"]');
     assert.equal(active(),'physio:loop_diuretic');
@@ -393,7 +404,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65]};
     const latest=all('.update-set').at(-1)?.dataset.edition;
     const [contextCount,correctionCount]=latest ? totals[latest] :
       [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
@@ -420,6 +431,7 @@ async function check() {
       [63,5,8], [64,8,11], [65,4,13],
       [66,8,15], [67,2,12], [68,7,11],
       [69,7,14], [70,4,14], [71,6,11],
+      [72,0,14], [73,7,15], [74,0,15],
     ];
     assert.deepEqual(editions.map(e=>[Number(e.dataset.edition),
       e.querySelectorAll('.update-drug').length,e.querySelectorAll('.update-class').length]),
@@ -478,6 +490,30 @@ async function check() {
       searchDrug('수티믈리맙','sutimlimab');
       searchDrug('루스파터셉트','luspatercept');
       searchDrug('리툭시맙','rituximab');
+    }
+    if (find('.update-set[data-edition="72"]')) {
+      searchDrug('데노수맙','denosumab');
+      searchDrug('테리파라타이드','teriparatide');
+      searchDrug('아데노신','adenosine');
+    }
+    if (find('.update-set[data-edition="73"]')) {
+      assert.equal(all('.owned .drug-jump').filter(a=>!id(a.dataset.jump).classList.contains('drug-detail')).length,0);
+      assert.ok(find('#pane-lib [data-context="physio:il6_receptor_blocker"] a.srcchip[href*="33804790"]'));
+      searchDrug('콜히친','colchicine');
+      searchDrug('토실리주맙','tocilizumab');
+      searchDrug('아바타셉트','abatacept');
+      searchDrug('필고티닙','filgotinib');
+      searchDrug('이미퀴모드','imiquimod');
+      searchDrug('플루오로우라실','fluorouracil');
+      searchDrug('살리실산','salicylic_acid');
+    }
+    if (find('.update-set[data-edition="74"]')) {
+      assert.ok(find('#pane-lib [data-context="drug:ipratropium_nasal"] a.srcchip[href*="6493c00f-2306-2cb6-9624-4ea678f66576"]'));
+      assert.ok(find('#pane-lib [data-context="drug:pimecrolimus_top"] a.srcchip[href*="/mesh/68022061"]'));
+      searchDrug('알리트레티노인','alitretinoin');
+      searchDrug('세티리진','cetirizine');
+      searchDrug('피메크로리무스','pimecrolimus_top');
+      searchDrug('엔시펜트린','ensifentrine');
     }
     input('');
   }
