@@ -404,8 +404,10 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92]};
-    const latest=all('.update-set').at(-1)?.dataset.edition;
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92]};
+    // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
+    const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
+    const latest=all('.update-set').length ? heading : undefined;
     const [contextCount,correctionCount]=latest ? totals[latest] :
       [hasCough ? 11 : hasAi ? 9 : 5,hasCough ? 3 : hasAi ? 2 : 0];
     assert.equal(copies.length,contextCount);
@@ -507,6 +509,14 @@ async function check() {
       searchDrug('이미퀴모드','imiquimod');
       searchDrug('플루오로우라실','fluorouracil');
       searchDrug('살리실산','salicylic_acid');
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=86) {
+      const body=doc.body.textContent;
+      for (const gone of ['식도암 연관을 신호','역류질환 환자 16명','묽은 사과주스','간손상 증례가 있다'])
+        assert.ok(!body.includes(gone),gone);
+      assert.ok(id('drug:lansoprazole').textContent.includes('캐나다 입원 환자 31,152명'));
+      assert.ok(id('drug:domperidone').textContent.includes('하루 30 mg을 넘기지'));
+      assert.ok(id('drug:prochlorperazine').textContent.includes('좌불안석이 흔하다'));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
