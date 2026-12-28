@@ -54,6 +54,7 @@ function jump(key) {
 }
 async function check() {
   await tick();
+  const edition=Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1]);
   assert.deepEqual(errors,[]);
   assert.equal(active(),'physio:insulin');
   assert.equal(selected(),'drug:insulin_glargine');
@@ -361,7 +362,8 @@ async function check() {
       ['physio:biologic_il5','별도 박스 경고는 없다','da6aca1a-19ed'],
       ['physio:biologic_il5','금기와 과민반응 경고','053b9158-2a5b'],
       ['drug:depemokimab','교체 급여','41738176'],
-      ['physio:biologic_il4r','이동하는 신호','35350765'],
+      // v0.90에서 대상 문장과 함께 빠진 안내다. 같은 내용은 계열 설명에 남아 있다.
+      ...(edition>=90 ? [] : [['physio:biologic_il4r','이동하는 신호','35350765']]),
       ['physio:biologic_il4r','결막염과 기저 질환','30851191'],
       ['physio:biologic_il4r','6~11세','595f437d-2729'],
       ['physio:biologic_tslp','전체 0.44','33979488'],
@@ -385,7 +387,8 @@ async function check() {
       ['physio:antitussive_central_opioid','12~17세','ab0d0c01-34e8'],
       ['physio:antitussive_central_opioid','5일 이내','5819bdf7-300e'],
       ['physio:antitussive_central_nonopioid','소아 100명','15231978'],
-      ['physio:antitussive_central_nonopioid','벤프로페린','12567913'],
+      edition>=90 ? ['physio:antitussive_central_nonopioid','서방 현탁액의 미국 표시','e3e1d126-76c2']
+        : ['physio:antitussive_central_nonopioid','벤프로페린','12567913'],
       ['physio:antitussive_peripheral','디히드로코데인군 22%','9701421'],
       ['drug:oxolamine','10세 미만','2716683'],
       ['physio:expectorant','378명','24003241'],
@@ -404,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -540,6 +543,14 @@ async function check() {
       assert.ok(id('drug:pioglitazone').textContent.includes('겜피브로질은 피오글리타존의'));
       assert.ok(id('drug:glibenclamide').textContent.includes('글리벤클라미드 38건'));
       assert.ok(id('drug:teneligliptin').textContent.includes('하루 160 mg에서는 QT'));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=90) {
+      const body=doc.body.textContent;
+      for (const gone of ['경증 천식 환자 9명에게','지페프롤 섭취 뒤 사망','과거 흡연자 16명을','수컷 쥐에 와파린'])
+        assert.ok(!body.includes(gone),gone);
+      assert.ok(id('drug:theophylline').textContent.includes('100 mg/L 초과'));
+      assert.ok(id('drug:oxolamine').textContent.includes('INR을 연장'));
+      assert.ok(id('drug:roflumilast').textContent.includes('FEV1 50% 미만'));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
