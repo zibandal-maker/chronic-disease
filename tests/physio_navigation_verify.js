@@ -407,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79],98:[136,79]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -638,6 +638,16 @@ async function check() {
       for (const key of ['20642790','22104258','alcohol-use-disorder/wernicke-encephalopathy'])
         assert.ok(thia.querySelector('a.srcchip[href*="'+key+'"]'),key);
       assert.ok(!all('a.srcchip').some(a=>a.href.includes('?term=')));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=98) {
+      const dex=id('physio:dextrose_iv'), aa=id('physio:amino_acid_iv'), lip=id('physio:lipid_emulsion_iv');
+      for (const [card,parts] of [[dex,['70% 미만','900 mOsm/L']],[aa,['1.2~1.3 g/kg','보정체중 1 kg에 1.3 g 이상','지속적 신대체요법 중이면 1.5~1.7 g/kg','간부전이라고 단백질을 제한하지 않는다']],[lip,['1.5 g/kg 이하']]])
+        for (const part of parts) assert.ok(card.textContent.includes(part),part);
+      for (const card of [dex,aa,lip]) for (const gone of ['1.3~1.5 g/kg','1.3–1.5 g/kg','0.7–1.5','2~3일에 걸쳐 그 목표','실제 체중은 과다 투여','양이 아니다','수주–수개월'])
+        assert.ok(!card.textContent.includes(gone),gone);
+      for (const key of ['ACNM.2024.16.3.89','ACNM.26.0059'])
+        assert.ok(aa.querySelector('a.srcchip[href*="'+key+'"]'),key);
+      assert.ok(!all('a.srcchip').some(a=>a.href.includes('ESPEN-guideline-on-clinical-nutrition-in-the-intensive-care-unit')));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
