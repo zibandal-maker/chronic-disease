@@ -407,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79],98:[136,79],99:[134,77]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79],98:[136,79],99:[134,77],100:[134,77]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -658,6 +658,21 @@ async function check() {
       assert.ok(tnf.querySelector('a.srcchip[href*="PMC13619551"]'));
       assert.ok(il6.querySelector('a.srcchip[href*="2018032200005"]')&&il6.querySelector('a.srcchip[href*="2018032200007"]'));
       assert.ok(!tnf.querySelector('.xlink[data-jump="physio:immunomodulator_thiopurine"]'));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=100) {
+      const nmba=id('physio:nmba_nondepolarizing'), a2=id('physio:alpha2_sedation');
+      for (const [card,parts] of [[nmba,['두 약 모두 오래 간다','22~29분','국가필수의약품','30 mL/분 미만','0.3~0.6 mg/kg/시간','근거 수준 낮음']],[a2,['0.2~0.7 mcg/kg/시간','0.7을 넘기지 않도록','63.7세 이하 중환자의 사망률 증가','중환자실 진정의 저혈압은 24%']]])
+        for (const part of parts) assert.ok(card.textContent.includes(part),part);
+      for (const card of [nmba,a2]) for (const gone of ['0.2–1 mcg','반대 방향','20~29분','1차 약제로 권고','한 문서 안에서 두 진술'])
+        assert.ok(!card.textContent.includes(gone),gone);
+      assert.ok(!all('a.srcchip').some(a=>a.href.includes('en.wikipedia.org/wiki/Sugammadex')));
+      // 모식도 화살촉은 자기 그림 안의 것을 가리켜야 화면에 나온다.
+      const marks=all('.gfig marker').map(m=>m.id);
+      assert.strictEqual(new Set(marks).size,marks.length);
+      for (const card of [nmba,a2]) for (const line of card.querySelectorAll('.gfig [marker-end]')) {
+        const mark=find('#'+line.getAttribute('marker-end').match(/#([^)]+)/)[1]);
+        assert.strictEqual(mark?.closest('svg'),line.closest('svg'));
+      }
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
