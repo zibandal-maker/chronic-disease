@@ -772,6 +772,31 @@ async function check() {
   jump('%xx');assert.ok(id('link-feedback').textContent.includes('찾지 못'));
   jump('drug:insulin_glargine'); await tick();
   assert.equal(selected(),'drug:insulin_glargine');
+  // 이야기 카드: 그림이 만들어지고, 원래 문장은 접힌 채 남으며, 약 주소로 바로 갈 수 있다.
+  for (const card of all('.card.cls.has-story')) {
+    jump(card.id); await tick();
+    assert.equal(active(),card.id);
+    const part=s=>card.querySelector(s);
+    assert.ok(part('.sfig svg .pump') && part('.scap').textContent.length>5,card.id+' 그림');
+    assert.ok(doc.body.classList.contains('story-on'));
+    assert.ok(card.querySelectorAll('details.base-text .sent').length>10 && !part('details.base-text').open);
+    for (const b of card.querySelectorAll('.stext .seg button[data-go]')) { b.click(); assert.ok(b.classList.contains('on'),card.id+' '+b.textContent); }
+    for (const z of card.querySelectorAll('.quiz')) {
+      z.querySelector(`button[data-q="${z.dataset.ok}"]`).click();
+      assert.match(z.querySelector('.qa').textContent,/^맞습니다\. .{10,}/,card.id+' 예상 문제');
+    }
+    part('.stext .k').click(); assert.ok(id('story-pop').textContent.length>5);
+    part('.stext .r').click(); assert.ok(id('story-pop').querySelector('a[href^="https://"]'));
+    for (const k of card.querySelectorAll('.sdrug .k')) {
+      id('story-pop').hidden=true;
+      k.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      assert.ok(!id('story-pop').hidden && id('story-pop').textContent.length>5,card.id+' 키보드 용어');
+    }
+    for (const row of card.querySelectorAll('.drug-detail')) {
+      jump(row.id); await tick();
+      assert.equal(selected(),row.id); assert.ok(row.querySelector('.sdrug') && !row.closest('details'),row.id);
+    }
+  }
   assert.deepEqual(errors,[]);
   console.log('PHYSIO NAV PASS',cards.length,'classes',drugs.length,'drugs',nodes.length,'nodes',all('a[data-jump]').length,'links');
 }
