@@ -407,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -571,6 +571,17 @@ async function check() {
       // 안내가 함께 빠졌지만 혈압 재확인과 의존 위험은 본문에 남아야 한다.
       assert.ok(id('physio:cox2_selective').textContent.includes('시작 2주 안에 다시 측정'));
       assert.ok(id('physio:nonopioid_central_analgesic').textContent.includes('의존과 남용 사례가 보고돼'));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=93) {
+      const body=doc.body.textContent;
+      for (const gone of ['아드반탄','돼지 피부에','Ames test','마개를 꼭 닫아둔다'])
+        assert.ok(!body.includes(gone),gone);
+      assert.ok(id('drug:clobetasol').textContent.includes('2주 연속을 넘기지 않고'));
+      assert.ok(id('drug:fluocinonide').textContent.includes('18명 중 2명'));
+      assert.ok(id('drug:alitretinoin').textContent.includes('임부금기 1등급'));
+      // 안내가 함께 빠졌지만 약을 끊은 뒤의 재발 자료는 본문에 남아야 한다.
+      assert.ok(id('physio:jak_inhibitor_oral_derm').textContent.includes('위약 전환군 80.9%'));
+      assert.ok(id('physio:calcineurin_inhibitor_topical').textContent.includes('142일'));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
