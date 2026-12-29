@@ -307,6 +307,17 @@
 - 남은 일(제안, 승인 전 미반영): ① DATA `noac_reimbursement_nvaf`와 약별 `_kr_flag`에 HCM 항목 추가, ② 두 가이드 판정에 "비대성 심근병증 동반" 입력을 넣어 체크 시 급여 인정, ③ 기존 고시 항목 3)(전기적 심율동전환 3주 전~4주 후, 도자절제술 3주 전~8주 후)도 두 가이드에 없음.
 - 검증: 바뀐 두 파일의 스크립트 블록 `node --check` 통과. antithrombotic DATA 블록 해시가 변경 전후 같음(3e608b1deaf4). arrhythmia의 DOAC·CHA2DS2-VASc 데이터와 판정 함수는 diff에 없음.
 
+## 2026-12-30 · NOAC 비판막성 심방세동 급여: 비대성 심근병증(HCM)·시술 전후 항목 반영 → 고시 제2026-286호 (antithrombotic·arrhythmia)
+
+- 대상: `guides_src/antithrombotic_v0_1.html` DATA `reimbursement.noac_reimbursement_nvaf`(criterion에 `_verified`, 새 `additional_criteria` 2개, `_GUIDELINE_VS_REIMBURSEMENT_CONFLICT.gap` 문구), DOAC 4종 `_kr_flag`, `reimbursementFor()`(급여 문구에 추가 항목, `comorbid:hcm` 선택 시 `hcmCovered`), 동반질환 칩 `비대성 심근병증(HCM)` 추가, 정적 본문 급여 줄.
+  `guides_src/arrhythmia_guide.html` `anticoagDecision()`에 세 번째 인자(`hcm`, `periproc`)와 `payBasis` 추가, 현재 상태 칩 2개(`비대성 심근병증(HCM)`, `심율동전환·도자절제 시행(예정)`) 추가, 급여 배지·안내 문구, 급여 토픽의 "점수와 관계없이 급여되는 경우".
+- 이전: NOAC NVAF 급여 = CHA2DS2-VASc ≥2점만. 시술 전후 항목(기존 고시)과 HCM 항목(신설) 없음.
+- 변경: 급여 = CHA2DS2-VASc ≥2점, 또는 전기적 심율동전환(시술 3주 전~4주 후)·도자절제술(시술 3주 전~8주 후) 시행(또는 예정)이 진료기록부상 확인된 경우, 또는 비대성 심근병증(HCM) 동반(2027-01-01부터). PR #86의 임시 주석은 이 데이터 표시로 대체.
+- 근거: 보건복지부 고시 제2026-286호 「요양급여의 적용기준 및 방법에 관한 세부사항(약제)」 일부개정(2026-12-29 고시, 2027-01-01 시행) 별지 2, Apixaban·Dabigatran·Edoxaban·Rivaroxaban 경구제 "나(가). 비판막성 심방세동" 1)~4). 복지부 게시판 문서뷰어 19·20·22·23쪽에서 2026-12-29 확인. 항목 1)·2)가 CHA2DS2-VASc ≥2와 같음도 같은 쪽에서 확인.
+- 승인: 박형도 과장 — "준비해 줘"(2026-12-30, HCM 급여 항목·판정의 HCM 동반 체크·심율동전환/도자절제술 전후 기준을 별도 PR로), 병합으로 최종 승인.
+- 그대로 둔 것: 지침 권고 판정(`guide`, `gradeG`)은 CHA2DS2-VASc 기준 그대로. HCM 동반 AF의 지침 권고는 이번 범위 밖. 용량·감량 기준, VTE 급여, 항혈소판제 데이터 전부.
+- 검증: 두 파일 스크립트 블록 `node --check` 통과. antithrombotic `recommend()` 9,216개 입력 조합(새 HCM 칩 미선택)을 변경 전(main)과 비교: 급여 문구(criterion·conflict) 외 결과 동일, 문구가 바뀐 경우는 DOAC+심방세동 2,560개. arrhythmia `anticoagDecision()` 점수 0~9 × 성별 20개 조합(새 칩 미선택) 결과가 변경 전과 동일(`payBasis` 필드만 추가).
+
 ## 2026-12-29 · 약물 생리 기전 v0.90 · 호흡기 약에서 드문 부작용과 중요도가 낮은 연구 빼기
 
 - 과장님 승인에 따라 호흡기 약의 71문장을 화면에서 뺐다. 기준은 v0.86과 같다.
