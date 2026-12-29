@@ -407,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -595,6 +595,19 @@ async function check() {
       assert.ok(id('physio:nasal_saline').textContent.includes('끓여 식힌 물'));
       assert.ok(id('physio:nasal_anticholinergic').textContent.includes('감기에 4일 초과'));
       assert.ok(id('physio:corticosteroid_systemic_short').textContent.includes('3~4주 미만'));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=95) {
+      const body=doc.body.textContent;
+      for (const gone of ['5만 명당 1명 미만','머리대머리로 비교된','KMD-3213G','VESIcare LS'])
+        assert.ok(!body.includes(gone),gone);
+      // 계열과 약 설명에 겹친 경고는 한쪽에 남아야 한다.
+      assert.ok(id('physio:5ari').textContent.includes('2를 곱해'));
+      assert.ok(id('physio:5ari').textContent.includes('최소 6개월간 헌혈하지 않는다'));
+      assert.ok(id('drug:alfuzosin').textContent.includes('유일하게 QT 연장 경고'));
+      assert.ok(id('drug:tadalafil').textContent.includes('유기 질산염이 금기'));
+      assert.ok(id('physio:pde5_inhibitor').textContent.includes('최소 하루 전에 α 차단제를 끊어야'));
+      assert.ok(id('physio:vasopressin_v2_agonist').textContent.includes('7일 이내와 약 1개월에 측정'));
+      assert.ok(id('drug:desmopressin').textContent.includes('국내에서는 다른 제형'));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
