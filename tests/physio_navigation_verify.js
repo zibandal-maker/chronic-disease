@@ -787,6 +787,11 @@ async function check() {
     }
     part('.stext .k').click(); assert.ok(id('story-pop').textContent.length>5);
     part('.stext .r').click(); assert.ok(id('story-pop').querySelector('a[href^="https://"]'));
+    for (const k of card.querySelectorAll('.sdrug .k')) {
+      id('story-pop').hidden=true;
+      k.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      assert.ok(!id('story-pop').hidden && id('story-pop').textContent.length>5,card.id+' 키보드 용어');
+    }
     for (const row of card.querySelectorAll('.drug-detail')) {
       jump(row.id); await tick();
       assert.equal(selected(),row.id); assert.ok(row.querySelector('.sdrug') && !row.closest('details'),row.id);

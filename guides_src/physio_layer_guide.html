@@ -37159,6 +37159,8 @@ let storyPop;
 function popup(parts){if(!storyPop){storyPop=document.createElement('div');storyPop.id='story-pop';storyPop.setAttribute('role','status');document.body.append(storyPop)}storyPop.replaceChildren();for(const[t,x,u]of parts){if(!x)continue;const n=document.createElement(t);n.textContent=x;if(u){n.href=u;n.target='_blank';n.rel='noopener'}storyPop.append(n)}storyPop.hidden=false}
 document.addEventListener('click',e=>{if(storyPop&&!e.target.closest('#story-pop,.story .k,.story .r,.sdrug .k,.sdrug .r'))storyPop.hidden=true});
 document.addEventListener('click',e=>{const r=e.target.closest('.story .r,.sdrug .r');if(r){e.preventDefault();const s=STORY.sources[r.dataset.r];popup([['a',s.title,s.url]]);return}const k=e.target.closest('.sdrug .k');if(k)term(k.dataset.t)});
+// 약별 글의 용어와 근거 번호는 카드 바깥 구역이라 여기서 키보드 입력을 받는다.
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.sdrug .k,.sdrug .r,.story .r')){e.preventDefault();e.target.click()}});
 function term(i){const t=STORY.terms[i];popup([['b',t.ko+(t.abbr?' · '+t.abbr:'')],['span',t.en],['div',t.desc]])}
 class Story{
 constructor(root){this.root=root;this.cfg=STORY.scenes[root.dataset.story];this.run=!calm;this.D=[];this.wait=[];this.acc={};this.cur='';this.sec='';this.vis=true;this.draw();this.wire();this.onScroll()}
