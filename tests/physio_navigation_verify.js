@@ -407,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -621,7 +621,23 @@ async function check() {
       assert.ok(svg.includes('망간 55 µg')&&svg.includes('티아민 6 mg/일'));
       assert.ok(id('physio:dextrose_iv').textContent.includes('보충이 이루어질 때까지 영양을 더 올리지 않는다'));
       assert.ok(id('drug:kcl').textContent.includes('희석해서만 쓴다'));
-      assert.ok(id('physio:thiamine_micronutrient').textContent.includes('티아민보다 먼저 정맥 포도당을 절대 주지 말 것'));
+      // 이 문장은 v0.97에서 저혈당 예외를 넣어 고쳤다.
+      if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])<97)
+        assert.ok(id('physio:thiamine_micronutrient').textContent.includes('티아민보다 먼저 정맥 포도당을 절대 주지 말 것'));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=97) {
+      const body=doc.body.textContent;
+      for (const gone of ['0.5 g/kg/시간','절대 주지 말 것','SIGN 프로토콜','간독성을 줄인다'])
+        assert.ok(!body.includes(gone),gone);
+      assert.ok(id('physio:dextrose_iv').textContent.includes('5 mg/kg/분'));
+      const thia=id('physio:thiamine_micronutrient');
+      for (const part of ['저혈당이면 티아민을 기다리느라 포도당을 늦추지 않는다','200 mg을 하루 세 번','500 mg을 30분에 걸쳐','구리를 아예 끊으면'])
+        assert.ok(thia.textContent.includes(part),part);
+      const svg=thia.querySelector('svg').textContent;
+      assert.ok(svg.includes('저혈당이면 포도당을 바로')&&!svg.includes('SIGN'));
+      for (const key of ['20642790','22104258','alcohol-use-disorder/wernicke-encephalopathy'])
+        assert.ok(thia.querySelector('a.srcchip[href*="'+key+'"]'),key);
+      assert.ok(!all('a.srcchip').some(a=>a.href.includes('?term=')));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
