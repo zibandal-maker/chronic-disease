@@ -617,7 +617,7 @@ function tileOpenRich(id,cls,DL){
   // 금기 (항상 표시 — 안전정보)
   if(DL.contraindication) b+=`<div class="sheet-ci">🚫 <b>금기·주의</b><br>${DL.contraindication}</div>`;
   if(DL._kr_flag) b+=`<div class="sheet-kr">🇰🇷 ${DL._kr_flag}</div>`;
-  if(DL._kr_flag && DL._kr_flag.indexOf('NVAF 급여')>-1) b+=`<div class="reimb-pending">⏳ <b>고시 전 · 원문 미대조</b> ${PENDING_NOAC_HCM}</div>`;
+  if(DL._kr_flag && DL._kr_flag.indexOf('NVAF 급여')>-1) b+=`<div class="reimb-pending">⏳ <b>2027-01-01 시행 · 고시 제2026-286호</b> ${PENDING_NOAC_HCM}</div>`;
 
   openSheet(b);
 }
@@ -890,13 +890,13 @@ function run(){
   });
   // 급여
   r.reimbursement.forEach(x=>{
-    h+=`<div class="reimb">💰 <b>급여 (${x.scheme}):</b> ${x.criterion}<br><span style="color:var(--ink2)">⚖️ 가이드라인 vs 급여: ${x.conflict}</span>${x.scheme==='NVAF'?`<div class="reimb-pending">⏳ <b>고시 전 · 원문 미대조</b> ${PENDING_NOAC_HCM}</div>`:''}</div>`;
+    h+=`<div class="reimb">💰 <b>급여 (${x.scheme}):</b> ${x.criterion}<br><span style="color:var(--ink2)">⚖️ 가이드라인 vs 급여: ${x.conflict}</span>${x.scheme==='NVAF'?`<div class="reimb-pending">⏳ <b>2027-01-01 시행 · 고시 제2026-286호</b> ${PENDING_NOAC_HCM}</div>`:''}</div>`;
   });
   box.innerHTML=h;
 }
 
-// 고시 전 주석(화면 표시 전용, DATA·recommend() 불변). 확정 고시 원문 대조 후 DATA 반영 여부 결정.
-const PENDING_NOAC_HCM = "보건복지부가 비판막성 심방세동을 동반한 비후성(비대성) 심근병증 환자를 NOAC 4종(아픽사반·다비가트란·에독사반·리바록사반) 급여 대상에 기존 연령·위험인자 기준과 별도로 추가하는 고시안을 마련했으며, 2027-01-01 시행 예정입니다(의학신문 2026-12-28 보도). 2026-12-29 기준 복지부 고시 게시판에 확정 고시 원문이 없어 대조하지 못했습니다. 판정과 표시는 현행 기준 그대로입니다.";
+// 고시 제2026-286호 주석(화면 표시 전용, DATA·recommend() 불변). DATA·판정 반영은 별도 승인 후.
+const PENDING_NOAC_HCM = "보건복지부 고시 제2026-286호(2026-12-29 고시, 2027-01-01 시행)로 아픽사반·다비가트란·에독사반·리바록사반의 비판막성 심방세동 급여 고위험군에 「4) 비대성 심근병증(Hypertrophic cardiomyopathy, HCM)이 동반된 환자」가 추가됩니다. 기존 연령·위험인자 항목과 별개 항목입니다. 이 페이지의 급여 판정에는 아직 반영하지 않았습니다.";
 
 document.getElementById('disc').innerHTML =
   '본 도구는 임상 의사결정 <b>보조용</b>이며 처방을 강제하지 않습니다. 모든 결정은 담당의 판단에 따릅니다.<br>'+
@@ -1035,7 +1035,7 @@ run();
   <p><b>가이드라인</b>: 글로벌·국내 가이드라인: CHA2DS2-VASc 남자 1점(여자 2점)부터 NOAC 권고 (Class I, LoE A)</p>
   <p><b>급여</b>: 한국 급여: 2점 이상만 인정</p>
   <p><b>격차</b>: 남자 1점 환자 = 가이드라인 적응 O, 급여 X → 비급여 처방 또는 와파린 선택 기로</p>
-  <p><b>고시 전 · 원문 미대조</b>: 보건복지부가 비판막성 심방세동을 동반한 비후성(비대성) 심근병증 환자를 NOAC 4종(아픽사반·다비가트란·에독사반·리바록사반) 급여 대상에 기존 연령·위험인자 기준과 별도로 추가하는 고시안을 마련했으며, 2027-01-01 시행 예정입니다(의학신문 2026-12-28 보도). 2026-12-29 기준 복지부 고시 게시판에 확정 고시 원문이 없어 대조하지 못했습니다. 판정과 표시는 현행 기준 그대로입니다.</p></section>
+  <p><b>2027-01-01 시행 · 고시 제2026-286호</b>: 보건복지부 고시 제2026-286호(2026-12-29 고시, 2027-01-01 시행)로 아픽사반·다비가트란·에독사반·리바록사반의 비판막성 심방세동 급여 고위험군에 「4) 비대성 심근병증(Hypertrophic cardiomyopathy, HCM)이 동반된 환자」가 추가됩니다. 기존 연령·위험인자 항목과 별개 항목입니다. 이 페이지의 급여 판정에는 아직 반영하지 않았습니다.</p></section>
 </div></noscript>
 
 

@@ -646,15 +646,15 @@ function anticoagTopic(){
   h+='<p class="src">출처: 2024 KHRS PART 1, ABC pathway · A.</p>';
   return h;
 }
-/* 고시 전 주석(화면 표시 전용, DATA·판정 로직 불변). 확정 고시 원문 대조 후 반영 여부 결정. */
-var PENDING_NOAC_HCM="보건복지부가 비판막성 심방세동을 동반한 비후성(비대성) 심근병증 환자를 NOAC 4종(아픽사반·다비가트란·에독사반·리바록사반) 급여 대상에 기존 연령·위험인자 기준과 별도로 추가하는 고시안을 마련했으며, 2027-01-01 시행 예정입니다(의학신문 2026-12-28 보도). 2026-12-29 기준 복지부 고시 게시판에 확정 고시 원문이 없어 대조하지 못했습니다. 판정과 표시는 현행 기준 그대로입니다.";
+/* 고시 제2026-286호 주석(화면 표시 전용, DATA·판정 로직 불변). DATA·판정 반영은 별도 승인 후. */
+var PENDING_NOAC_HCM="보건복지부 고시 제2026-286호(2026-12-29 고시, 2027-01-01 시행)로 아픽사반·다비가트란·에독사반·리바록사반의 비판막성 심방세동 급여 고위험군에 「4) 비대성 심근병증(Hypertrophic cardiomyopathy, HCM)이 동반된 환자」가 추가됩니다. 기존 연령·위험인자 항목과 별개 항목입니다. 이 페이지의 급여 판정에는 아직 반영하지 않았습니다.";
 /* 급여 토픽 */
 function reimbTopic(){
   var h='<div class="eyebrow" style="color:var(--pay)">급여 기준</div><h2 class="sec">급여 기준 · 지침과의 간극</h2>';
   // 메인: 간극 비교 (핵심)
   h+='<div class="gap"><div class="g-guide"><div class="gl">지침 (2024 KHRS)</div><div class="gv">≥2점(남)/≥3점(여) 추천 (I-A)<br>1점(남)/2점(여) 개별화 고려 (IIa-B)</div></div>'+
      '<div class="g-pay"><div class="gl">급여 (심평원)</div><div class="gv">CHA₂DS₂-VASc <b>≥2점 일괄</b><br>(2015.7.1, 비판막성 AF)</div></div></div>';
-  h+='<div class="flag warn"><div class="ft">⏳ 고시 전 · 원문 미대조</div>'+PENDING_NOAC_HCM+'</div>';
+  h+='<div class="flag warn"><div class="ft">⏳ 2027-01-01 시행 · 고시 제2026-286호</div>'+PENDING_NOAC_HCM+'</div>';
   // 회색지대 아코디언
   var gray='<div class="flag warn"><div class="ft">① 여성 2점</div>성별점수(1점)만으로 2점이면 급여는 되나 지침상 추가 위험인자 없으면 저위험. 다른 위험인자 동반 시에만 항응고 권장.</div>'+
     '<div class="flag alert"><div class="ft">② 남성 1점</div>지침은 개별화 고려(IIa)하나 급여 안 됨(≥2점 미달). 비급여 부담 또는 미투여. 국내 학계 급여 확대 요구 집단.</div>';
@@ -844,7 +844,7 @@ function flowRun(){
     var fc=dec.gap.type==='female2'?'warn':'alert';
     h+='<div class="flag '+fc+'"><div class="ft">⚠ 지침–급여 간극</div>'+dec.gap.msg+'</div>';
   }
-  if(!dec.payOk) h+='<div class="flag warn" style="font-size:12px"><div class="ft">⏳ 고시 전 · 원문 미대조</div>비후성 심근병증 동반 환자는 2027-01-01부터 별도 급여 대상으로 추가될 예정입니다(고시안, 의학신문 2026-12-28 보도). 확정 고시 원문은 아직 대조하지 못했습니다.</div>';
+  if(!dec.payOk) h+='<div class="flag warn" style="font-size:12px"><div class="ft">⏳ 2027-01-01 시행 · 고시 제2026-286호</div>비대성 심근병증(HCM)이 동반된 환자는 2027-01-01부터 점수와 별개 항목으로 급여 고위험군에 들어갑니다(고시 제2026-286호). 이 판정 계산에는 아직 반영하지 않았습니다.</div>';
   if(score>=2||dec.gradeG==='I'){
     h+='<div class="flag info">DOAC을 와파린보다 우선 고려 (I-A). 신기능·병용약·고령 반영하여 약제·용량 선택.</div>';
   }
