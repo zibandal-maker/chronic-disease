@@ -407,7 +407,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
@@ -582,6 +582,19 @@ async function check() {
       // 안내가 함께 빠졌지만 약을 끊은 뒤의 재발 자료는 본문에 남아야 한다.
       assert.ok(id('physio:jak_inhibitor_oral_derm').textContent.includes('위약 전환군 80.9%'));
       assert.ok(id('physio:calcineurin_inhibitor_topical').textContent.includes('142일'));
+    }
+    if (Number(find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1])>=94) {
+      const body=doc.body.textContent;
+      for (const gone of ['틱 장애','12,325원','소비자제품안전위원회','이번 조사에서 약동학'])
+        assert.ok(!body.includes(gone),gone);
+      assert.ok(id('physio:nasal_decongestant_imidazoline').textContent.includes('7일에서 5일로'));
+      assert.ok(id('drug:promethazine').textContent.includes('치명적 호흡 억제'));
+      assert.ok(id('drug:olopatadine').textContent.includes('본인부담 100%'));
+      // 안내가 함께 빠졌지만 중단 뒤 가려움, 세척할 물, 사용 기간은 본문에 남아야 한다.
+      assert.ok(id('physio:h1_antihistamine_2nd').textContent.includes('중단한 뒤 드물게 심한 가려움'));
+      assert.ok(id('physio:nasal_saline').textContent.includes('끓여 식힌 물'));
+      assert.ok(id('physio:nasal_anticholinergic').textContent.includes('감기에 4일 초과'));
+      assert.ok(id('physio:corticosteroid_systemic_short').textContent.includes('3~4주 미만'));
     }
     if (find('.update-set[data-edition="85"]')) {
       searchDrug('밀크시슬','silymarin');
