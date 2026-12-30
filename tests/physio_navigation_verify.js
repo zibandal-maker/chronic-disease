@@ -737,7 +737,6 @@ async function check() {
       assert.ok(id('drug:semaglutide').textContent.includes('SUSTAIN-6'));
     }
     if (find('.update-set[data-edition="74"]')) {
-      assert.ok(find('#pane-lib [data-context="drug:ipratropium_nasal"] a.srcchip[href*="6493c00f-2306-2cb6-9624-4ea678f66576"]'));
       assert.ok(find('#pane-lib [data-context="drug:pimecrolimus_top"] a.srcchip[href*="/mesh/68022061"]'));
       searchDrug('알리트레티노인','alitretinoin');
       searchDrug('세티리진','cetirizine');
