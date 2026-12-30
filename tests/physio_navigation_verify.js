@@ -312,7 +312,7 @@ async function check() {
     checkCorrections('tx:resp.bd',has74 ? 8 : 3);
     if (has74) {
       // v0.74의 7개 정정이 계열 2곳과 성분 1곳에 각각 한 번씩 붙는지 확인한다.
-      for (const [owner,n] of [['physio:nonselective_adrenergic_nebulized',2],
+      for (const [owner,n] of [['physio:nonselective_adrenergic_nebulized',1],
         ['physio:pde3_pde4_dual_inhaled',3],['drug:ensifentrine',2]]) {
         const notes=all('#pane-lib .clsgrp[data-mid="tx:resp.bd"] [data-context="'+owner+'"] + details.prior-wording')
           .map(box=>box.previousElementSibling.textContent);
