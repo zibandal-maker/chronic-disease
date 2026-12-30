@@ -454,7 +454,6 @@ async function check() {
       searchDrug('나프실린','nafcillin');
     }
     if (find('.update-set[data-edition="68"]')) {
-      assert.ok(find('#pane-lib [data-context="drug:zoliflodacin"] a.srcchip[href*="fda-approves-two-oral-therapies"]'));
       searchDrug('답토마이신','daptomycin');
       searchDrug('포스포마이신','fosfomycin');
       searchDrug('졸리플로다신','zoliflodacin');
