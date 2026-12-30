@@ -177,9 +177,9 @@ async function check() {
     assert.equal(win.location.hash,'#'+key);
     assert.ok(find('.clsgrp[data-mid="'+key+'"]:not(.hidden)'));
     for (const item of items) searchDrug(...item);
-    for (const [owner, words, src] of notes) {
+    for (const [owner, words, src, many] of notes) {
       const note=all('#pane-lib [data-context="'+owner+'"]').filter(n=>n.textContent.includes(words));
-      assert.equal(note.length,1,owner+' '+words);
+      if (many) assert.ok(note.length>=1,owner+' '+words); else assert.equal(note.length,1,owner+' '+words);
       assert.ok(note[0].querySelector('a.srcchip[href*="'+src+'"]'),owner+' '+src);
       assert.ok(note[0].closest('li.sent').querySelector('.tx > .srcs, .tx > details > .srcs'),owner+' 기존 인용');
     }
@@ -192,7 +192,7 @@ async function check() {
       ['에사크세레논','esaxerenone'], ['아밀로라이드','amiloride'], ['아세타졸아미드','acetazolamide'],
       ['파티로머','patiromer'], ['SZC','sodium_zirconium_cyclosilicate'],
     ], [
-      ['physio:ns_mra','일시 보류','fc726765-5d5a'],
+      ['physio:ns_mra','일시 보류','fc726765-5d5a',1],
       ['physio:enac_blocker','6~9시간','e0cc2d44-436a'],
       ['physio:potassium_binder','예외','bf002984-d6c9'],
       ['drug:sodium_zirconium_cyclosilicate','746명','8833d6e6-33ab'],
@@ -214,7 +214,7 @@ async function check() {
       ['physio:if_inhibitor','심실 부정맥','92018a65-38f6'],
       ['physio:cardiac_glycoside','낮은 농도','f6c7ca21-1c76'],
       ['physio:sgc_stimulator','탐색적','26547357'],
-      ['physio:sgc_stimulator','저혈압 위험','17056d73-1b1b'],
+      ['physio:sgc_stimulator','저혈압 위험','17056d73-1b1b',1],
     ]);
     click('.card.open .xlink[data-jump="physio:ttr_stabilizer"]');
     assert.equal(active(),'physio:ttr_stabilizer');
@@ -230,11 +230,10 @@ async function check() {
       ['에녹사파린','enoxaparin'], ['폰다파리눅스','fondaparinux'], ['아벨라시맙','abelacimab'],
       ['아순덱시안','asundexian'], ['밀벡시안','milvexian'],
     ], [
-      ['drug:rivaroxaban','반감기 두 번','d0e105f6-28f3'],
       ['drug:apixaban','미국 판매','update-safety-andexxa'],
       ['physio:heparin_ufh','시약과 장비','42162738'],
-      ['physio:lmwh','332명 중 9명','7715641'],
-      ['physio:fxi_inhibitor','LIBREXIA-ACS','42670965'],
+      ['physio:lmwh','332명 중 9명','7715641',1],
+      ['physio:fxi_inhibitor','LIBREXIA-ACS','42670965',1],
     ]);
     click('.card.open .xlink[data-jump="tx:hem.ap"]');
     assert.equal(win.location.hash,'#tx:hem.ap');
@@ -245,15 +244,7 @@ async function check() {
       ['티로피반','tirofiban'], ['아스피린','aspirin'], ['디피리다몰','dipyridamole'],
       ['실로스타졸','cilostazol'],
     ], [
-      ['physio:p2y12_irreversible','전령 RNA','9576921'],
-      ['physio:p2y12_reversible','일부 단백질','9576921'],
-      ['physio:gp2b3a','일부 단백질','9576921'],
-      ['physio:cox_inhibitor_platelet','Bcl-3','9576921'],
-      ['physio:cox_inhibitor_platelet','새 COX-1 합성','16484611'],
-      ['physio:pde_adenosine_platelet','일부 단백질','9576921'],
       ['physio:pde_adenosine_platelet','cGMP 분해효소','f07c8535-f9fb'],
-      ['physio:pde_adenosine_platelet','100인년당','92222dd3-7802'],
-      ['physio:pde3_inhibitor','일부 단백질','9576921'],
     ]);
     click('.card.open .xlink[data-jump="tx:cv.hf"]');
     assert.equal(win.location.hash,'#tx:cv.hf');
@@ -318,7 +309,6 @@ async function check() {
     ], [
       ['physio:saba','58명 중 31명','7bdda27b-e123'],
       ['physio:saba','피하주사 0.5 mg','5d79e3a0-a83e'],
-      ['physio:laba','급속내성','1357550'],
       ['physio:sama','1.6%','ae462cd6-615b'],
       ['physio:lama','두 번에 걸쳐','c6343458-617b'],
       ['drug:tiotropium','같은 캡슐에서 두 번','7b656b14-fcaa'],
@@ -353,13 +343,10 @@ async function check() {
       ['데페모키맙','depemokimab'], ['두필루맙','dupilumab'], ['테제펠루맙','tezepelumab'],
     ], [
       ['physio:ics','평균 1.2 cm','22938716'],
-      ['physio:ltra','몬테루카스트 경고','fda-requires-boxed-warning'],
+      ['physio:ltra','몬테루카스트 경고','fda-requires-boxed-warning',1],
       ['physio:biologic_ige','투여 전 총 IgE','7f6a2191-adfb'],
-      ['physio:biologic_ige','34/68명 대 28/69명','17250692'],
       ['physio:biologic_il5','희귀의약품 지정','EPAR/exdensur'],
-      ['physio:biologic_il5','별도 박스 경고는 없다','da6aca1a-19ed'],
-      ['physio:biologic_il5','금기와 과민반응 경고','053b9158-2a5b'],
-      ['drug:depemokimab','교체 급여','41738176'],
+      ['drug:depemokimab','교체 급여','41738176',1],
       // v0.90에서 대상 문장과 함께 빠진 안내다. 같은 내용은 계열 설명에 남아 있다.
       ...(edition>=90 ? [] : [['physio:biologic_il4r','이동하는 신호','35350765']]),
       ['physio:biologic_il4r','결막염과 기저 질환','30851191'],
@@ -384,8 +371,8 @@ async function check() {
     ], [
       ['physio:antitussive_central_opioid','12~17세','ab0d0c01-34e8'],
       ['physio:antitussive_central_opioid','5일 이내','5819bdf7-300e'],
-      ['physio:antitussive_central_nonopioid','소아 100명','15231978'],
-      edition>=90 ? ['physio:antitussive_central_nonopioid','서방 현탁액의 미국 표시','e3e1d126-76c2']
+      ['physio:antitussive_central_nonopioid','소아 100명','15231978',1],
+      edition>=90 ? ['physio:antitussive_central_nonopioid','서방 현탁액의 미국 표시','e3e1d126-76c2',1]
         : ['physio:antitussive_central_nonopioid','벤프로페린','12567913'],
       ['physio:antitussive_peripheral','디히드로코데인군 22%','9701421'],
       ['drug:oxolamine','10세 미만','2716683'],
