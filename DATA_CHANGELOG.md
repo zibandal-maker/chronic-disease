@@ -295,6 +295,29 @@
 - 레지스트리는 바꾸지 않았다. 원문은 문서 저장소의 v0.88에 남아 있다.
 - 임상 검토 전 교육용 베타다. 기존 진료 가이드의 처방 및 급여 기준을 유지한다.
 
+## 2026-12-29 · NOAC 비대성 심근병증 동반 심방세동 급여 추가 — 고시 제2026-286호 주석 (antithrombotic·arrhythmia)
+
+- 대상: `guides_src/antithrombotic_v0_1.html` 결과 화면의 NVAF 급여 줄, DOAC 4종 약물 시트, 정적 본문(NOAC 급여기준 단락). `guides_src/arrhythmia_guide.html` 급여 기준 토픽, 환자 판정의 "비급여(≥2점 미달)" 결과 아래.
+- 이전: 급여 표시는 CHA2DS2-VASc ≥2점만.
+- 변경: 화면 주석만 추가("2027-01-01 시행 · 고시 제2026-286호"). DATA(급여 기준 값)와 판정 로직(`recommend()`, `anticoagDecision()`)은 바꾸지 않음.
+- 근거: 보건복지부 고시 제2026-286호 「요양급여의 적용기준 및 방법에 관한 세부사항(약제)」 일부개정(2026-12-29 고시, 부칙 2027-01-01 시행). 복지부 훈령/예규/고시/지침 게시판 본문과 첨부 「별지. 신설 및 변경 급여기준」(문서뷰어 19·20·22·23쪽)에서 2026-12-29(UTC) 확인.
+  Apixaban·Dabigatran·Edoxaban·Rivaroxaban 경구제 모두 "비판막성 심방세동 환자 중 다음의 고위험군에 투여시 인정" 아래에 신설 항목 "4) 비대성 심근병증(Hypertrophic cardiomyopathy, HCM)이 동반된 환자"가 추가됨(기존 1) 뇌졸중·TIA·혈전색전증 과거력 또는 75세 이상, 2) 6가지 위험인자 중 2가지 이상, 3) 전기적 심율동전환·도자절제술 시술 전후와 별개 항목).
+  첫 커밋은 의학신문 2026-12-28 보도(고시안)만으로 "고시 전 · 원문 미대조"로 달았고, 확정 고시 확인 후 같은 PR에서 문구를 고침.
+- 승인: 대기 — 박형도 과장 PR 검토·병합으로 승인.
+- 남은 일(제안, 승인 전 미반영): ① DATA `noac_reimbursement_nvaf`와 약별 `_kr_flag`에 HCM 항목 추가, ② 두 가이드 판정에 "비대성 심근병증 동반" 입력을 넣어 체크 시 급여 인정, ③ 기존 고시 항목 3)(전기적 심율동전환 3주 전~4주 후, 도자절제술 3주 전~8주 후)도 두 가이드에 없음.
+- 검증: 바뀐 두 파일의 스크립트 블록 `node --check` 통과. antithrombotic DATA 블록 해시가 변경 전후 같음(3e608b1deaf4). arrhythmia의 DOAC·CHA2DS2-VASc 데이터와 판정 함수는 diff에 없음.
+
+## 2026-12-30 · NOAC 비판막성 심방세동 급여: 비대성 심근병증(HCM)·시술 전후 항목 반영 → 고시 제2026-286호 (antithrombotic·arrhythmia)
+
+- 대상: `guides_src/antithrombotic_v0_1.html` DATA `reimbursement.noac_reimbursement_nvaf`(criterion에 `_verified`, 새 `additional_criteria` 2개, `_GUIDELINE_VS_REIMBURSEMENT_CONFLICT.gap` 문구), DOAC 4종 `_kr_flag`, `reimbursementFor()`(급여 문구에 추가 항목, `comorbid:hcm` 선택 시 `hcmCovered`), 동반질환 칩 `비대성 심근병증(HCM)` 추가, 정적 본문 급여 줄.
+  `guides_src/arrhythmia_guide.html` `anticoagDecision()`에 세 번째 인자(`hcm`, `periproc`)와 `payBasis` 추가, 현재 상태 칩 2개(`비대성 심근병증(HCM)`, `심율동전환·도자절제 시행(예정)`) 추가, 급여 배지·안내 문구, 급여 토픽의 "점수와 관계없이 급여되는 경우".
+- 이전: NOAC NVAF 급여 = CHA2DS2-VASc ≥2점만. 시술 전후 항목(기존 고시)과 HCM 항목(신설) 없음.
+- 변경: 급여 = CHA2DS2-VASc ≥2점, 또는 전기적 심율동전환(시술 3주 전~4주 후)·도자절제술(시술 3주 전~8주 후) 시행(또는 예정)이 진료기록부상 확인된 경우, 또는 비대성 심근병증(HCM) 동반(2027-01-01부터). PR #86의 임시 주석은 이 데이터 표시로 대체.
+- 근거: 보건복지부 고시 제2026-286호 「요양급여의 적용기준 및 방법에 관한 세부사항(약제)」 일부개정(2026-12-29 고시, 2027-01-01 시행) 별지 2, Apixaban·Dabigatran·Edoxaban·Rivaroxaban 경구제 "나(가). 비판막성 심방세동" 1)~4). 복지부 게시판 문서뷰어 19·20·22·23쪽에서 2026-12-29 확인. 항목 1)·2)가 CHA2DS2-VASc ≥2와 같음도 같은 쪽에서 확인.
+- 승인: 박형도 과장 — "준비해 줘"(2026-12-30, HCM 급여 항목·판정의 HCM 동반 체크·심율동전환/도자절제술 전후 기준을 별도 PR로), 병합으로 최종 승인.
+- 그대로 둔 것: 지침 권고 판정(`guide`, `gradeG`)은 CHA2DS2-VASc 기준 그대로. HCM 동반 AF의 지침 권고는 이번 범위 밖. 용량·감량 기준, VTE 급여, 항혈소판제 데이터 전부.
+- 검증: 두 파일 스크립트 블록 `node --check` 통과. antithrombotic `recommend()` 9,216개 입력 조합(새 HCM 칩 미선택)을 변경 전(main)과 비교: 급여 문구(criterion·conflict) 외 결과 동일, 문구가 바뀐 경우는 DOAC+심방세동 2,560개. arrhythmia `anticoagDecision()` 점수 0~9 × 성별 20개 조합(새 칩 미선택) 결과가 변경 전과 동일(`payBasis` 필드만 추가).
+
 ## 2026-12-29 · 약물 생리 기전 v0.90 · 호흡기 약에서 드문 부작용과 중요도가 낮은 연구 빼기
 
 - 과장님 승인에 따라 호흡기 약의 71문장을 화면에서 뺐다. 기준은 v0.86과 같다.
