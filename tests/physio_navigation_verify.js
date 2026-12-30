@@ -250,7 +250,7 @@ async function check() {
     assert.equal(win.location.hash,'#tx:cv.hf');
     jump('physio:pde_adenosine_platelet');
     const prior=all('#pane-lib .clsgrp[data-mid="tx:hem.ap"] .prior-wording');
-    assert.equal(prior.length,9);
+    assert.equal(prior.length,1);
     for (const box of prior) {
       assert.ok(!box.open && box.previousElementSibling?.matches('[data-context]'));
       assert.ok(box.previousElementSibling.textContent.includes('정정 · '));
@@ -353,7 +353,7 @@ async function check() {
       ['physio:biologic_il4r','6~11세','595f437d-2729'],
       ['physio:biologic_tslp','전체 0.44','33979488'],
     ]);
-    checkCorrections('tx:resp.ai',5);
+    checkCorrections('tx:resp.ai',2);
     jump('drug:depemokimab');
     click('.card.open .xlink[data-jump="drug:mepolizumab"]');
     assert.equal(selected(),'drug:mepolizumab');
@@ -392,7 +392,7 @@ async function check() {
   if (hasBd) {
     // 검토 탭에 원문만 따로 남으면 정정의 의미가 사라진다.
     const copies=all('#pane-rev [data-context]');
-    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79],98:[136,79],99:[134,77],100:[134,77]};
+    const totals={63:[15,3],64:[21,5],65:[26,8],66:[36,10],67:[44,14],68:[52,17],69:[64,23],70:[71,28],71:[81,36],72:[89,41],73:[103,52],74:[129,65],75:[129,65],76:[129,65],77:[134,70],78:[137,73],79:[139,75],80:[140,75],81:[149,84],82:[151,86],83:[154,88],84:[157,91],85:[160,92],86:[161,92],87:[161,92],88:[161,92],89:[161,92],90:[160,92],91:[157,89],92:[150,82],93:[145,82],94:[136,79],95:[136,79],96:[136,79],97:[136,79],98:[136,79],99:[134,77],100:[134,77],101:[111,58]};
     // v0.86은 문장을 빼기만 해서 보강 목록에 칸이 없다. 제목에 적힌 판을 읽는다.
     const heading=find('.topbar h1').textContent.match(/v0\.(\d+)/)?.[1];
     const latest=all('.update-set').length ? heading : undefined;
