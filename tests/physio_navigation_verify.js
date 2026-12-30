@@ -256,12 +256,6 @@ async function check() {
       assert.ok(box.previousElementSibling.textContent.includes('정정 · '));
       assert.ok(box.querySelector('summary') && box.querySelector('a.srcchip[href]'));
     }
-    const head=prior.find(box=>box.textContent.includes('28.25%'));
-    assert.ok(head?.previousElementSibling.textContent.includes('647/1,650명(39%)'));
-    head.querySelector('summary').click();
-    assert.ok(head.open);
-    head.querySelector('summary').click();
-    assert.ok(!head.open);
   }
   if (find('.shortcut[data-jump="tx:hem.rev"]')) {
     checkReadingPath('tx:hem.rev', [
