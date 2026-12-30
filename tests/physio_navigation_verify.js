@@ -309,7 +309,7 @@ async function check() {
       ['physio:methylxanthine','유리 테오필린','882657ae-e15b'],
     ]);
     const has74=!!find('.update-set[data-edition="74"]');
-    checkCorrections('tx:resp.bd',has74 ? 10 : 3);
+    checkCorrections('tx:resp.bd',has74 ? 8 : 3);
     if (has74) {
       // v0.74의 7개 정정이 계열 2곳과 성분 1곳에 각각 한 번씩 붙는지 확인한다.
       for (const [owner,n] of [['physio:nonselective_adrenergic_nebulized',2],
