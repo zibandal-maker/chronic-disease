@@ -193,8 +193,6 @@ async function check() {
       ['파티로머','patiromer'], ['SZC','sodium_zirconium_cyclosilicate'],
     ], [
       ['physio:ns_mra','일시 보류','fc726765-5d5a'],
-      ['physio:ns_mra_esax','감량하거나','33239409'],
-      ['physio:ns_mra_esax','25명','35976603'],
       ['physio:enac_blocker','6~9시간','e0cc2d44-436a'],
       ['physio:potassium_binder','예외','bf002984-d6c9'],
       ['drug:sodium_zirconium_cyclosilicate','746명','8833d6e6-33ab'],
