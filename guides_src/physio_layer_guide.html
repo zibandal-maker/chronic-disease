@@ -49741,6 +49741,10 @@ restore();
   }
  };
  all(".crstile").forEach(b=>b.addEventListener("click",()=>go({key:b.dataset.go})));
+ // 항법은 이 조각보다 먼저 restore() 를 돌린다. 그때는 코스 이름이 아직
+ // 등록되지 않아 주소의 #course:... 가 모르는 키로 버려진다. 코스를 연 채
+ // 새로 고치거나 링크로 들어왔을 때를 위해 여기서 한 번 더 그린다.
+ if(isCourse(hashKey()))restore();
 })();
 
  // ── 모식도 확대 ──────────────────────────────────────────────────────
