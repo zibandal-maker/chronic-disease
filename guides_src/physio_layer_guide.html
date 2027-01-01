@@ -52770,7 +52770,7 @@ function crsGlu(f) {
       + `<path d="M192 152V172" fill="none" stroke="#7fae8c" stroke-width="4" stroke-linecap="round" style="${soft('cell')}"/>`
       + `<path d="M330 172V152" fill="none" stroke="#8fa3cc" stroke-width="4" stroke-linecap="round" style="${soft('kid')}"/>`
       + T(124, 94, '먹은 것이 들어온다', 's', 'start', 'font-size:9.5px' + (lit('brush') ? '' : ';' + CG_DIM))
-      + T(388, 232, '소변으로 →', 's', 'end', 'font-size:9.5px' + (lit('kid') ? '' : ';' + CG_DIM))
+      + T(388, 232, '소변으로 나가는 길 →', 's', 'end', 'font-size:9.5px' + (lit('kid') ? '' : ';' + CG_DIM))
       + box('brush') + box('incr') + box('beta') + box('liver') + box('cell') + box('kid')
       + leg([['포도당 glucose', '#c79200'], ['인슐린 insulin', '#2c6fb0'], ['인크레틴', '#1f8a6d']],
             f ? '이 자리를 끊거나 미는 약이 있다' : '약이 없을 때의 축', 0),
@@ -52790,11 +52790,11 @@ function crsGlu(f) {
       // 근육·지방이 거두는 포도당
       [lit('cell') ? 1.2 : .25,
         () => ({ w: [[rnd(120, 260), rnd(112, 146)], [192, 170], [rnd(150, 240), rnd(196, 232)]], col: '#c79200', r: 5, fade: 1 })],
-      // 콩팥이 되찾는 포도당과 소변으로 나가는 몫
-      [lit('kid') ? 1.2 : .25,
-        () => (Math.random() < .6
-          ? { w: [[rnd(280, 380), rnd(196, 230)], [330, 170], [rnd(280, 386), rnd(112, 146)]], col: '#c79200', r: 5, fade: 1 }
-          : { w: [[rnd(300, 360), rnd(210, 230)], [398, rnd(214, 234)]], col: '#c79200', r: 5, fade: 1 })],
+      // 콩팥이 걸러진 포도당을 되찾는다. 약이 없는 축이므로 소변으로 나가는 알갱이는
+      // 두지 않는다 — 정상에서는 거의 전부 되찾기 때문이다. '소변으로 →' 는 길의
+      // 방향을 적은 이름표일 뿐이고, 그 길로 실제로 나가는 것은 문을 막았을 때다.
+      [lit('kid') ? 1.4 : .25,
+        () => ({ w: [[rnd(280, 380), rnd(196, 230)], [330, 170], [rnd(280, 386), rnd(112, 146)]], col: '#c79200', r: 5, fade: 1 })],
     ],
   };
 }
