@@ -1418,7 +1418,7 @@ function classifyMulti(drugs, input){
 
 
 // ── 단계 판정 (조합 판정 reimbEngine과 분리, 가산) ───────────────────
-//   입력: { drugs, reimbMode:"add"|"maintain", prior, priorMonths, a1c, fpg, ppg, bmi, metContra, insulinImpossible }
+//   입력: { drugs, reimbMode:"add"|"maintain", prior, priorMonths, a1c, fpg, ppg, bmi, metContra, insulinImpossible, priorInadequate }
 //   출력: { status, rules:[{id,clause}], why, need:[], docs:[], notice } | null(급여 성분 없음)
 function reimbStage(input){
   const S = REIMB_STAGE, R = S.rules;
@@ -1486,9 +1486,10 @@ function reimbStage(input){
   const dualTarget = (extra, initOk, docs) => {
     const d = R.dual.any, di = R.dual_init.any;
     const add = r => { r.docs = r.docs.concat(docs); return r; };
-    if (initOk && lab(di)==="met")
+    // "처음부터"는 첫 처방에만 적용. 단독요법 중이면 기간·혈당 경로로 본다
+    if (initOk && pr && pr.id==="none" && lab(di)==="met")
       return add(res("met", extra.concat("dual_init"), `${cut(di)} — 처음부터 2제 대상`));
-    if (!pr) return add(res("unknown", extra.concat("dual"), `단독요법 ${S.periodText} 후 ${cut(d)}, 또는 처음부터 ${cut(di)}`, ["직전 치료", labNeed(d)].filter(x=>x!==" 수치")));
+    if (!pr) return add(res("unknown", extra.concat("dual"), `단독요법 ${S.periodText} 후 ${cut(d)}, 또는 처음부터 ${cut(di)}`, ["직전 치료 (첫 처방 여부)"].concat(lab(d)==="unknown" ? [labNeed(d)] : [])));
     if (pr.id==="none"){
       if (!initOk) return add(res("unmet", extra.concat("dual_init"), "메트포민 없는 2제를 처음부터 쓰려면 메트포민 금기·부작용과 SU 포함이 필요"));
       return add(lab(di)==="unmet" ? res("unmet", extra.concat("dual_init"), `첫 처방부터 2제 대상이 되려면 ${cut(di)}`)
@@ -1552,7 +1553,9 @@ function reimbStage(input){
   const g = GLP1_COMBOS[paid.find(d=>d.class==="glp1ra").member] || {};
   if (has("su")){
     if (pr && pr.id!=="met_su") return res("unmet", [rule], "MET+SU 2제로 조절되지 않아야 함");
-    return res(pr ? "met" : "unknown", [rule], `MET+SU로 조절 불충분 + BMI ≥${g.bmiMin} 또는 인슐린 불가 (혈당 수치 기준은 고시에 없음)`, pr ? [] : ["직전 치료 (MET+SU)"]);
+    const need = pr ? [] : ["직전 치료 (MET+SU)"];
+    if (!input.priorInadequate) need.push("MET+SU로 혈당 조절이 불충분했다는 근거");
+    return res(need.length ? "unknown" : "met", [rule], `MET+SU로 조절 불충분 + BMI ≥${g.bmiMin} 또는 인슐린 불가 (혈당 수치 기준은 고시에 없음)`, need);
   }
   if (pr && pr.id!=="met_su_glp1") return res("unmet", [rule], "MET+SU+GLP-1RA 3제로 현저히 호전된 뒤 2제로 줄일 때만 인정");
   return res("unknown", [rule], "MET+SU+GLP-1RA 3제로 현저히 호전된 뒤 2제로 줄일 때 인정", pr ? ["3제에서 현저한 혈당 개선 기록"] : ["직전 치료 (MET+SU+GLP-1RA)"]);
@@ -4464,7 +4467,7 @@ function switchTab(t){
     }
     num2("_bmi","BMI (GLP-1RA)","27");
     d.appendChild(g);
-    chipRow("해당 사항", [["_metx","MET 금기·부작용"],["_insx","인슐린 불가"]],
+    chipRow("해당 사항", [["_metx","MET 금기·부작용"],["_insx","인슐린 불가"]].concat(evalSel.glp1ra && evalSel.su ? [["_fail","MET+SU로 조절 불충분"]] : []),
       function(v){return !!evalSel[v];}, function(v){evalSel[v]=!evalSel[v];});
 
     // 결과 영역
@@ -4506,7 +4509,7 @@ function switchTab(t){
     // ── 급여 판정 ──
     var nv = function(k){ var v=parseFloat(evalSel[k]); return isNaN(v)?null:v; };
     var inp = { drugs:drugs, bmi:bmi, reimbMode:evalSel._mode||"add", prior:evalSel._prior||null, priorMonths:nv("_months"),
-      a1c:nv("_a1c"), fpg:nv("_fpg"), ppg:nv("_ppg"), metContra:!!evalSel._metx, insulinImpossible:!!evalSel._insx };
+      a1c:nv("_a1c"), fpg:nv("_fpg"), ppg:nv("_ppg"), metContra:!!evalSel._metx, insulinImpossible:!!evalSel._insx, priorInadequate:!!evalSel._fail };
     var r = reimbEngine(inp), st = reimbStage(inp);
     var box = el("div","eval-box");
     box.appendChild(el("div","eval-h pay","💰 급여 판정"));
