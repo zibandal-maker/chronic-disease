@@ -392,6 +392,18 @@ details.ref .rc{font-size:11px;color:var(--ink-faint);padding:6px 0 0;line-heigh
 .eval-bmi-in{width:80px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;
   font-size:13px;font-family:inherit;background:var(--panel);color:var(--ink)}
 .eval-bmi-note{font-size:10.5px;color:var(--ink-faint)}
+.eval-lab{font-size:12px;font-weight:600;color:var(--ink-dim);margin:0 0 6px}
+.eval-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:12px}
+.eval-grid label{display:block;font-size:11px;color:var(--ink-dim)}
+.eval-grid input,.eval-grid select{box-sizing:border-box;width:100%;min-height:40px;margin-top:3px;padding:7px 9px;border:1px solid var(--line);
+  border-radius:8px;font-size:16px;font-family:inherit;background:var(--panel);color:var(--ink)}
+.eval-grid .wide{grid-column:1/-1}
+.stage{margin-top:10px;padding:10px 11px;border-radius:8px;font-size:12px;line-height:1.55;color:var(--ink);background:var(--panel2)}
+.stage .sth{display:block;font-weight:700;margin-bottom:3px}
+.stage.ok .sth{color:var(--ok)} .stage.warn .sth{color:var(--pay)} .stage.block .sth{color:var(--block)}
+.stage ul{margin:5px 0 0;padding-left:17px}
+.stage .stsrc{display:block;margin-top:6px;font-size:10.5px;color:var(--ink-dim)}
+.stage .stsrc a{color:inherit}
 .eval-empty{font-size:12.5px;color:var(--ink-faint);text-align:center;padding:24px;
   background:var(--panel2);border-radius:10px}
 .eval-box{background:var(--panel);border:1px solid var(--line);border-radius:11px;
@@ -646,7 +658,7 @@ details.ref .rc{font-size:11px;color:var(--ink-faint);padding:6px 0 0;line-heigh
   임상 판단 보조 도구 · 최종 결정은 처방의 책임<br>
   <b>출처</b><br>
   <a href="https://www.diabetes.or.kr/bbs/?code=guide&mode=view&number=2078&page=1&category=2025" target="_blank" rel="noopener" class="footlink">대한당뇨병학회 2025 당뇨병 진료지침(9판) ↗</a><br>
-  보건복지부 고시 [일반원칙] 당뇨병용제 (제2023-296호 등) · 개별 약제 고시<br>
+  <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290978" target="_blank" rel="noopener" class="footlink">보건복지부 고시 제2026-286호 [일반원칙] 당뇨병용제 (2027.1.1 시행) ↗</a> · 개별 약제 고시<br>
   케렌디아(피네레논) 급여 고시 (2024.2.1) · KCD 한국표준질병사인분류<br>
   <span class="footnote">급여기준·약제 정보는 갱신될 수 있으므로 처방·청구 시 최신 고시(심평원)와 허가사항 확인 권장</span>
 </div>
@@ -801,7 +813,7 @@ function dmIsShared(globalDrugId){
 //    · 약물 특성 복제 금지 — id로만 연결.
 //
 //  출처(고시):
-//    [일반원칙] 당뇨병용제 2026-117 / 2제매트릭스(별표) / Q&A(2023.4.1)
+//    [일반원칙] 당뇨병용제 2026-286(2027.1.1) / 2제매트릭스(별표) / Q&A(2023.4.1)
 //    개별: semaglutide 2026-24, empagliflozin 2026-159(2026.8.1, 이전 2025-169), dapagliflozin 2025-102,
 //          finerenone 2024-20, GLP-1RA 24.4.1, 줄토피/솔리쿠아, 복합제 목록
 //
@@ -833,7 +845,7 @@ const REIMB_2DRUG = {
     metformin: ["dapa","ipra","empa","ertu","enavo"],  // 전부
     su:        ["dapa","ipra","empa","ertu"],           // enavo 제외 ★
   },
-  insulinSglt2iExclude: ["ipra","enavo"],   // ★ 인슐린 병용 불인정: 이프라글리플로진(고시 명문), 에나보(근거부족)
+  insulinSglt2iExclude: ["enavo"],   // ★ 인슐린 병용 불인정: 에나보글리플로진만(나-2)-나)). 이프라는 2023-04 개정으로 제외 규정 삭제
   insulinTzdExclude: ["rosiglitazone"],     // ★ 로지글리타존도 인슐린 병용 불인정(고시)
   refId: "r_dm_2drug_matrix"
 };
@@ -929,18 +941,18 @@ const ADJUNCT_RULES = {
 
 // ── 1-8. 인슐린 요법 급여 (단독 / 경구 병용) ────────────────────────
 const INSULIN_THERAPY = {
-  // 인슐린 단독: 2형당뇨 진단기준 충족 시 인정 (단계 무관 — 어느 시점이든 가능)
+  // 인슐린 단독: 나-1)항 사유에 해당할 때 인정 (수치·사유는 REIMB_STAGE.rules.ins_mono)
   monotherapy: {
-    indication: "2형당뇨 진단기준 충족 (A1c≥6.5 / FPG≥126 / 증상+임의≥200 / OGTT2h≥200)",
-    note: "인슐린 단독요법은 별도 경구 선행 단계 불필요. 급성·심한고혈당·금기 시 우선"
+    indication: "초기 A1c≥9%, LADA·급성 합병증·장기 손상·급성질환·수술·임신 등, 또는 경구제 병용에도 A1c≥7%",
+    note: "위 사유에 해당하면 경구 선행 없이 인정. 사유를 차트에 기록"
   },
   // 인슐린+경구 병용: 인슐린 단독 또는 경구제에도 A1c≥7%
   oralCombo: {
     trigger: "인슐린 단독 또는 경구제 투여에도 A1c≥7%",
     maxOral: 2,   // 경구제 2종까지 병용 인정
     rule: "경구 2종까지. 단 경구 2제에서 비급여인 조합은 불가",
-    excludeWithInsulin: ["ipra","enavo","rosiglitazone"],  // ★ 인슐린 병용 불인정 성분
-    note: "이프라글리플로진·로지글리타존은 인슐린 병용 급여 제외"
+    excludeWithInsulin: ["enavo","rosiglitazone"],  // ★ 인슐린 병용 불인정 성분
+    note: "에나보글리플로진·로지글리타존은 인슐린 병용 급여 제외"
   },
   refId: "r_insulin_therapy"
 };
@@ -974,7 +986,8 @@ const COMBO_PRODUCTS = {
                               members:["dapa"] },  // ★ 다파만
     "sglt2i+dpp4i":         { classes:["sglt2i","dpp4i"], metRequired:true,  // ★ MET병용시만
                               note:"MET 병용 시만 급여(복합제+MET=3제)",
-                              members:["dapa","empa","ertu"] },
+                              members:["dapa","empa","ertu"],
+                              added:[{ name:"슈가엠파정", drugs:["drug:empagliflozin","drug:evogliptin"], notice:"notice:고시2026-286" }] },
     "sglt2i+tzd":           { classes:["sglt2i","tzd"], metRequired:true,
                               note:"MET 병용 시만 급여", members:["dapa"] }
   },
@@ -1009,6 +1022,60 @@ const DOC_REQUIREMENT = {
   rapid_change:  { severity:"info", text:"신속변경(기간 미충족): 투여소견 첨부 시 사례별 인정(라항)" }
 };
 
+// ── 1-13. 현행 고시 표시 정보 (화면·엔진이 이 객체만 인용) ───────────
+const REIMB_NOTICE = {
+  id:"notice:고시2026-286", no:"제2026-286호", title:"[일반원칙] 당뇨병용제",
+  issued:"2026-12-29", effective:"2027-01-01", checked:"2027-01-02",
+  url:"https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290978"
+};
+
+// ── 1-14. 단계 조건 (일반원칙 가·나·다항) ───────────────────────────
+//   any = 하나라도 이상(≥)이면 충족. 조합 인정 여부는 1-1~1-9가 담당하고 여기는 "언제 쓸 수 있는가"만.
+const REIMB_STAGE = {
+  noticeId:"notice:고시2026-286",
+  labLabel:{ a1c:"A1c", fpg:"공복혈당", ppg:"식후혈당" },
+  labUnit:{ a1c:"%", fpg:" mg/dL", ppg:" mg/dL" },
+  minMonths:2, periodText:"2~4개월 이상",
+  rules:{
+    mono:      { id:"dm:reimb:stage.mono", clause:"가-1)", any:{ a1c:6.5, fpg:126 },
+                 other:"전형적 증상 + 임의혈당 ≥200 또는 75g 경구당부하 2시간 ≥200 mg/dL" },
+    dual:      { id:"dm:reimb:stage.dual", clause:"가-2)-가)-(1)", any:{ a1c:7.0, fpg:130, ppg:180 } },
+    dual_init: { id:"dm:reimb:stage.dual_init", clause:"가-2)-가)-(2)", any:{ a1c:7.5 } },
+    one_agent: { id:"dm:reimb:stage.one_agent", clause:"가-2)-가)-(4)",
+                 text:"2제요법 대상이면 인정 성분 중 1종만 투여해도 인정" },
+    triple:    { id:"dm:reimb:stage.triple", clause:"가-2)-나)", any:{ a1c:7.0 } },
+    ins_mono:  { id:"dm:reimb:stage.ins_mono", clause:"나-1)", initial:{ a1c:9.0 }, any:{ a1c:7.0 },
+                 other:"성인 지연형 자가면역 당뇨병(LADA), 1형과 감별 곤란, 고혈당 급성 합병증, 신장·간 손상, 심근경색, 뇌졸중, 급성질환, 수술, 임신 등" },
+    ins_oral:  { id:"dm:reimb:stage.ins_oral", clause:"나-2)", any:{ a1c:7.0 } },
+    glp1_oral: { id:"dm:reimb:stage.glp1_oral", clause:"다-1)" },
+    glp1_ins:  { id:"dm:reimb:stage.glp1_ins", clause:"다-2)", any:{ a1c:7.0 } },
+    ins_glp1:  { id:"dm:reimb:stage.ins_glp1", clause:"다-3)", any:{ a1c:7.0 } }
+  },
+  // 직전 치료 선택지. kind로 단계 경로를 찾는다
+  priors:[
+    { id:"none",        label:"약물치료 없음" },
+    { id:"mono",        label:"경구 단독요법" },
+    { id:"met_su",      label:"MET+SU 2제",            dualOral:true },
+    { id:"dual",        label:"그 밖의 경구 2제",       dualOral:true },
+    { id:"met_su_glp1", label:"MET+SU+GLP-1RA",        glp1Met:true },
+    { id:"met_glp1",    label:"MET+GLP-1RA",           glp1Met:true },
+    { id:"basal",       label:"기저인슐린 (MET 없이)", basal:true },
+    { id:"basal_met",   label:"기저인슐린+MET",        basal:true, basalMet:true }
+  ],
+  docs:{
+    met_contra:"메트포민 금기·부작용 투여소견 첨부",
+    rapid:"기간 미달이라도 신속한 변경이 필요하면 투여소견 첨부 시 사례별 인정 (라항)"
+  },
+  status:{
+    met:        { label:"급여",        head:"단계 조건 충족",          tone:"ok" },
+    unmet:      { label:"단계 불충족", head:"단계 조건 불충족",        tone:"block" },
+    unknown:    { label:"조건 확인",   head:"조합은 인정 · 선행 조건 확인 필요", tone:"warn" },
+    record:     { label:"조합 인정",   head:"조합은 인정 · 추가 당시 기록 확인", tone:"warn" },
+    not_allowed:{ label:"인정 안 됨",  head:"이 구성은 급여 인정 안 됨", tone:"block" }
+  },
+  recordText:"유지 중이면 지금 A1c가 낮아도 불충족이 아닙니다. 약을 추가할 당시의 직전 요법·기간·혈당 수치가 차트에 있는지 확인하세요. (고시가 추가 시점 조건으로 쓰인 데 따른 해석이며 명문 규정은 아님)"
+};
+
 
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║  SECTION 2 — JUDGEMENT FUNCTIONS (데이터 인용만, 상태없음)          ║
@@ -1019,7 +1086,7 @@ const key2 = (a,b) => [a,b].sort().join("|");
 // 2제 급여 인정 판정. drug = {class, member?}
 function can2drug(drugA, drugB){
   const ca = drugA.class, cb = drugB.class;
-  // 인슐린 병용 (일반원칙: 인슐린+경구제, A1c≥7%면 인정. ipra/rosi/enavo 제외)
+  // 인슐린 병용 (일반원칙: 인슐린+경구제, A1c≥7%면 인정. rosi/enavo 제외)
   if (ca === "insulin" || cb === "insulin"){
     const ins = ca === "insulin" ? drugA : drugB;
     const other = ca === "insulin" ? drugB : drugA;
@@ -1145,7 +1212,7 @@ function reimbEngine(input){
     });
     // 인슐린+경구 병용 제약 체크
     if (hasInsulin && orals.length > 0){
-      // 경구 중 인슐린 병용 제외 성분(ipra/rosi/enavo) → 그 경구는 100/100
+      // 경구 중 인슐린 병용 제외 성분(rosi/enavo) → 그 경구는 100/100
       const excl = INSULIN_THERAPY.oralCombo.excludeWithInsulin;
       judged.forEach(function(j){
         if (j.drug.class==="insulin") return;
@@ -1346,6 +1413,180 @@ function classifyMulti(drugs, input){
     }
   }
   return fallback;
+}
+
+
+
+// ── 단계 판정 (조합 판정 reimbEngine과 분리, 가산) ───────────────────
+//   입력: { drugs, reimbMode:"add"|"maintain", prior, priorMonths, a1c, fpg, ppg, bmi, metContra, insulinImpossible }
+//   출력: { status, rules:[{id,clause}], why, need:[], docs:[], notice } | null(급여 성분 없음)
+function reimbStage(input){
+  const S = REIMB_STAGE, R = S.rules;
+  const eng = reimbEngine(input);
+  const paid = eng.perDrug.filter(p=>p && p.badge==="급여").map(p=>p.drug);
+  if (!paid.length) return null;
+
+  const res = (status, rules, why, need, docs) => ({ status,
+    rules: rules.map(k=>({ id:R[k].id, clause:R[k].clause })),
+    why: why||"", need: need||[], docs: docs||[], notice:S.noticeId });
+  const cut = any => Object.keys(any).map(k=>`${S.labLabel[k]} ≥${any[k].toFixed(k==="a1c"?1:0)}${S.labUnit[k]}`).join(" 또는 ");
+  // 수치 판정: 하나라도 충족 → met, 전부 입력됐는데 미달 → unmet, 그 외 unknown
+  const lab = any => {
+    const ks = Object.keys(any);
+    if (ks.some(k=>input[k]!=null && input[k]>=any[k])) return "met";
+    return ks.every(k=>input[k]!=null) ? "unmet" : "unknown";
+  };
+  const labNeed = any => Object.keys(any).filter(k=>input[k]==null).map(k=>S.labLabel[k]).join("·")+" 수치";
+  const pr = S.priors.find(p=>p.id===input.prior) || null;
+  const has = c => paid.some(d=>d.class===c);
+  const combo = paid.find(d=>INSULIN_GLP1_COMBO[d.member]);
+  const orals = paid.filter(d=>d.class!=="insulin" && d.class!=="glp1ra");
+  const onlyMet = orals.every(d=>d.class==="metformin");
+
+  // 1) 구성 자체가 인정되지 않는 경우 (유지·추가 무관)
+  if (combo){
+    const c = INSULIN_GLP1_COMBO[combo.member];
+    if (c.metRequired && !has("metformin"))
+      return res("not_allowed", ["ins_glp1"], `${c.name}: 메트포민을 함께 써야 급여`);
+    if (!onlyMet || has("glp1ra"))
+      return res("not_allowed", ["ins_glp1"], `${c.name}: ${c.method} — 다른 약 추가는 인정 조합 밖`);
+  } else if (has("glp1ra") && has("insulin") && !onlyMet){
+    return res("not_allowed", ["glp1_ins"], "인슐린+GLP-1RA에는 메트포민만 추가 인정");
+  } else if (has("glp1ra") && !has("insulin")){
+    const k = orals.map(d=>d.class).sort().join("|");
+    if (k!=="metformin" && k!=="metformin|su")
+      return res("not_allowed", ["glp1_oral"], "GLP-1RA는 MET+SU+GLP-1RA 3제, 호전 후 MET+GLP-1RA 2제, 기저인슐린 병용으로만 인정");
+  }
+
+  // 2) 이 구성에 적용되는 규칙
+  const rule = combo ? "ins_glp1"
+    : has("glp1ra") ? (has("insulin") ? "glp1_ins" : "glp1_oral")
+    : has("insulin") ? (orals.length ? "ins_oral" : "ins_mono")
+    : orals.length>=3 ? "triple" : orals.length===2 ? "dual"
+    : has("metformin") ? "mono" : "one_agent";
+
+  // 3) 유지 중 — 현재 수치로 불충족을 판정하지 않는다
+  if (input.reimbMode==="maintain") return res("record", [rule], S.recordText);
+
+  const period = (rules, okWhy) => {
+    if (input.priorMonths==null) return res("unknown", rules, okWhy, [`직전 요법을 ${S.periodText} 썼는지`]);
+    if (input.priorMonths < S.minMonths) return res("unmet", rules, `직전 요법 ${S.periodText} 필요`, [], [S.docs.rapid]);
+    return res("met", rules, okWhy);
+  };
+  // 혈당 조건만 있고 기간 조건은 고시에 없는 경로
+  const byLab = (key, prOk, prText) => {
+    const any = R[key].any, l = lab(any);
+    if (pr && !prOk) return res("unmet", [key], `직전 치료가 ${prText}이어야 함`);
+    if (l==="unmet") return res("unmet", [key], `기준 ${cut(any)}`);
+    const need = []; if (!pr) need.push(`직전 치료 (${prText})`); if (l==="unknown") need.push(labNeed(any));
+    return res(need.length ? "unknown" : "met", [key], `${prText}에도 ${cut(any)}`, need);
+  };
+
+  // 2제 대상 판정 (1종 투여 조항도 같은 대상 기준을 쓴다)
+  const dualTarget = (extra, initOk, docs) => {
+    const d = R.dual.any, di = R.dual_init.any;
+    const add = r => { r.docs = r.docs.concat(docs); return r; };
+    if (initOk && lab(di)==="met")
+      return add(res("met", extra.concat("dual_init"), `${cut(di)} — 처음부터 2제 대상`));
+    if (!pr) return add(res("unknown", extra.concat("dual"), `단독요법 ${S.periodText} 후 ${cut(d)}, 또는 처음부터 ${cut(di)}`, ["직전 치료", labNeed(d)].filter(x=>x!==" 수치")));
+    if (pr.id==="none"){
+      if (!initOk) return add(res("unmet", extra.concat("dual_init"), "메트포민 없는 2제를 처음부터 쓰려면 메트포민 금기·부작용과 SU 포함이 필요"));
+      return add(lab(di)==="unmet" ? res("unmet", extra.concat("dual_init"), `첫 처방부터 2제 대상이 되려면 ${cut(di)}`)
+                                   : res("unknown", extra.concat("dual_init"), `첫 처방부터 2제 대상이 되려면 ${cut(di)}`, [labNeed(di)]));
+    }
+    if (pr.id==="mono"){
+      const l = lab(d);
+      if (l==="unmet") return add(res("unmet", extra.concat("dual"), `기준 ${cut(d)}`));
+      const r = period(extra.concat("dual"), `단독요법 ${S.periodText} 후 ${cut(d)}`);
+      if (l==="unknown" && r.status!=="unmet"){ r.status="unknown"; r.need.push(labNeed(d)); }
+      return add(r);
+    }
+    return add(res("unknown", extra.concat("dual"), "교체·감량이면 이전 단계에서 인정받은 기록으로 판단", ["이전 단계 기록"]));
+  };
+
+  if (rule==="mono"){
+    const a = R.mono.any;
+    return lab(a)==="met" ? res("met", ["mono"], cut(a))
+      : res("unknown", ["mono"], `${cut(a)}, 또는 ${R.mono.other}`, [lab(a)==="unmet" ? "임의혈당·경구당부하 결과" : labNeed(a)]);
+  }
+  if (rule==="one_agent"){
+    if (has("su") && input.metContra){
+      const a = R.mono.any;
+      return lab(a)==="met" ? res("met", ["mono"], "메트포민을 쓸 수 없어 SU 단독 인정", [], [S.docs.met_contra])
+        : res("unknown", ["mono"], `${cut(a)}, 또는 ${R.mono.other}`, [lab(a)==="unmet" ? "임의혈당·경구당부하 결과" : labNeed(a)], [S.docs.met_contra]);
+    }
+    const r = dualTarget(["one_agent"], true, []);
+    r.why = `${R.one_agent.text}. ${r.why}`;
+    return r;
+  }
+  if (rule==="dual"){
+    const suInit = !has("metformin") && has("su") && !!input.metContra;
+    return dualTarget([], has("metformin") || suInit, suInit ? [S.docs.met_contra] : []);
+  }
+  if (rule==="triple"){
+    const a = R.triple.any, l = lab(a), t = `2제요법 ${S.periodText} 후 ${cut(a)}`;
+    if (pr && (pr.id==="none" || pr.id==="mono")) return res("unmet", ["triple"], `2제요법을 먼저 ${S.periodText} 써야 함`, [], [S.docs.rapid]);
+    if (pr && !pr.dualOral) return res("unknown", ["triple"], "교체·감량이면 이전 단계에서 인정받은 기록으로 판단", ["이전 단계 기록"]);
+    if (l==="unmet") return res("unmet", ["triple"], `기준 ${cut(a)}`);
+    const r = period(["triple"], t);
+    if (r.status==="unmet") return r;
+    if (!pr) r.need.unshift("직전 2제요법");
+    if (l==="unknown") r.need.push(labNeed(a));
+    if (r.need.length) r.status = "unknown";
+    return r;
+  }
+  if (rule==="ins_mono"){
+    const q = R.ins_mono;
+    if (pr && pr.id==="none" && lab(q.initial)==="met") return res("met", [rule], `초기 ${cut(q.initial)}`);
+    if (pr && pr.dualOral && lab(q.any)==="met") return res("met", [rule], `경구제 병용에도 ${cut(q.any)}`);
+    return res("unknown", [rule], `초기 ${cut(q.initial)}, 경구제 병용에도 ${cut(q.any)}, 또는 ${q.other}`, ["고시 열거 사유 중 해당 항목"]);
+  }
+  if (rule==="ins_oral") return byLab(rule, pr && pr.id!=="none", "인슐린 단독 또는 경구제");
+  if (rule==="glp1_ins") return byLab(rule, pr && (pr.basal||pr.glp1Met), "기저인슐린(±MET) 또는 GLP-1RA+MET(±SU)");
+  if (rule==="ins_glp1"){
+    const mr = INSULIN_GLP1_COMBO[combo.member].metRequired;
+    return byLab(rule, pr && ((mr ? pr.basalMet : pr.basal) || pr.glp1Met),
+      mr ? "기저인슐린+MET 또는 GLP-1RA+MET(±SU)" : "기저인슐린(±MET) 또는 GLP-1RA+MET(±SU)");
+  }
+  // glp1_oral
+  const g = GLP1_COMBOS[paid.find(d=>d.class==="glp1ra").member] || {};
+  if (has("su")){
+    if (pr && pr.id!=="met_su") return res("unmet", [rule], "MET+SU 2제로 조절되지 않아야 함");
+    return res(pr ? "met" : "unknown", [rule], `MET+SU로 조절 불충분 + BMI ≥${g.bmiMin} 또는 인슐린 불가 (혈당 수치 기준은 고시에 없음)`, pr ? [] : ["직전 치료 (MET+SU)"]);
+  }
+  if (pr && pr.id!=="met_su_glp1") return res("unmet", [rule], "MET+SU+GLP-1RA 3제로 현저히 호전된 뒤 2제로 줄일 때만 인정");
+  return res("unknown", [rule], "MET+SU+GLP-1RA 3제로 현저히 호전된 뒤 2제로 줄일 때 인정", pr ? ["3제에서 현저한 혈당 개선 기록"] : ["직전 치료 (MET+SU+GLP-1RA)"]);
+}
+
+// 현재 약 목록 → 직전 치료 id (추가 옵션 판정용). 분류 안 되면 null
+function reimbPriorOf(drugs){
+  const c = Array.from(new Set((drugs||[]).map(d=>d.class))).sort().join("|");
+  const fixed = { "":"none", "metformin|su":"met_su", "glp1ra|metformin|su":"met_su_glp1", "glp1ra|metformin":"met_glp1",
+                  "insulin":"basal", "insulin|metformin":"basal_met" };
+  if (fixed[c]) return fixed[c];
+  if (/insulin|glp1ra/.test(c)) return null;
+  const n = c.split("|").length;
+  return n===1 ? "mono" : n===2 ? "dual" : null;
+}
+
+// ── 단계 판정 표시 (문구·색은 REIMB_STAGE.status, 고시 정보는 REIMB_NOTICE 인용) ──
+function stageBadge(pd, st){
+  if(pd.badge==="급여" && st){ var s = REIMB_STAGE.status[st.status]; return {label:s.label, tone:s.tone}; }
+  return {label:pd.badge, tone:pd.badge==="급여"?"ok":(pd.badge==="처방불가"?"block":"warn")};
+}
+function stageSrc(st){
+  var n = REIMB_NOTICE;
+  return '근거 '+st.rules.map(function(r){return r.clause;}).join(', ')+' · <a href="'+n.url+'" target="_blank" rel="noopener">고시 '+n.no+' ↗</a> · '+
+    n.effective+' 시행 · '+n.checked+' 확인';
+}
+function stageBox(st){
+  var s = REIMB_STAGE.status[st.status];
+  var li = st.need.map(function(x){return '<li>확인: '+x+'</li>';}).concat(st.docs.map(function(x){return '<li>'+x+'</li>';})).join('');
+  var e = document.createElement("div");
+  e.className = "stage "+s.tone;
+  e.innerHTML = '<span class="sth">'+s.head+'</span>'+st.why+(li?'<ul>'+li+'</ul>':'')+
+    '<span class="stsrc">'+stageSrc(st)+'</span>';
+  return e;
 }
 
 
@@ -1999,7 +2240,7 @@ const RENAL_DRUG_TABLE = {
   "drug:dapagliflozin": { name:"다파글리플로진", bands:["dose:10mg","dose:10mg","심신장(≥25)·혈당효과제한","심신장(≥25)·신규는≥25","no_new"], note:"당뇨혈당: <45 효과제한. 심부전·신장이득 eGFR≥25서 유지(신규≥25)" },
   "drug:empagliflozin": { name:"엠파글리플로진", bands:["dose:10/25mg","dose:10/25mg","심신장(≥20)·혈당효과제한","심신장(≥20)","심신장(≥20)·ESKD전까지"], note:"심부전·신장이득 eGFR≥20 유지" },
   "drug:ertugliflozin": { name:"에르투글리플로진", bands:["dose:5mg","caution","no_new","no_new","stop"], note:"신장이득 근거 약함. <45 신규X" },
-  "drug:ipragliflozin": { name:"이프라글리플로진", bands:["ok","caution","no_new","no_new","stop"], note:"신장 근거 부족. 인슐린 병용 급여X" },
+  "drug:ipragliflozin": { name:"이프라글리플로진", bands:["ok","caution","no_new","no_new","stop"], note:"신장 근거 부족" },
   "drug:enavogliflozin":{ name:"에나보글리플로진", bands:["ok","caution","no_new","no_new","stop"], note:"대규모 근거 부재. 인슐린 병용 급여X" },
   // GLP-1RA
   glp1ra: { name:"GLP-1RA(둘라/리라글루티드)", bands:["ok","ok","ok","ok","caution"], note:"신기능 무관 대부분 사용. ESKD 자료제한. 신장보호 이익" },
@@ -2239,6 +2480,9 @@ function recommend(patient){
   if (inp.targetA1c == null) inp.targetA1c = 6.5;
 
   var out = { drugs:[], targets:[], flags:[], _engine:"dm" };
+  // 급여 단계 판정(가산). 현재약은 기본 "유지 중"으로 본다
+  if (!inp.reimbMode) inp.reimbMode = "maintain";
+  out.stage = inp.drugs.length ? reimbStage(inp) : null;
 
   // 전역 ID 매핑 헬퍼 (없으면 null 반환, 안전)
   var toGClass = (typeof dmToGlobalClass==="function") ? dmToGlobalClass : function(){return null;};
@@ -2338,6 +2582,7 @@ function recommend(patient){
       else if (cls==="tzd") cand={class:"tzd",member:"pioglitazone"};
       else if (cls==="insulin") cand={class:"insulin",member:"basal"};
       else if (cls==="sglt2i")  cand={class:"sglt2i",member:"dapa"};
+      else if (cls==="glp1ra")  cand={class:"glp1ra",member:"dulaglutide"};  // 성분이 없으면 BMI·조합 판정을 건너뛴다
       else cand={class:cls};
       var r = reimbEngine({drugs:base.concat([cand]), bmi:inp.bmi});
       var added = r.perDrug[r.perDrug.length-1] || {};
@@ -2445,7 +2690,7 @@ var LIBRARY = [
       ]},
     { type:"keypoints", title:"비대칭 핵심 (삭감 함정)",
       items:[
-        "DPP4i+SGLT2i 2제 = 비급여 → 복합제+MET(3제)로만 급여",
+        "DPP4i+SGLT2i 2제 = 비급여 → 복합제+MET(3제)로만 급여. 2027.1.1 슈가엠파정(엠파글리플로진+에보글립틴) 추가, 같은 조건",
         "에나보글리플로진(엔블로): MET하고만 2제. SU·인슐린 ✕",
         "SGLT2i는 사실상 MET/SU하고만 2제 급여",
         "SU+메글리티나이드 ✕ (동일 인슐린분비촉진)"
@@ -2454,7 +2699,7 @@ var LIBRARY = [
       items:[
         "★단독 급여는 메트포민만 (진단기준 A1c≥6.5·FPG≥126 등 충족 시)",
         "메트포민 금기·부작용 시에만 SU 단독 인정 (투여소견 첨부)",
-        "그 외 모든 계열(SGLT2i·DPP4i·TZD·GLP1·AGI·메글)은 단독 급여 불가 — 병용으로만",
+        "그 외 경구 계열(SGLT2i·DPP4i·TZD·AGI·메글)은 2제요법 대상일 때만 1종 단독 인정 (가-2)-가)-(4)). GLP-1RA 단독은 불가",
         "★대부분 조합이 메트포민 기반 — MET 없이는 인정 조합이 크게 제한",
         "GLP-1RA: MET+SU 병용 실패 + BMI≥25(또는 인슐린 불가) → 3제(MET+SU+GLP1)"
       ]},
@@ -2483,7 +2728,7 @@ var LIBRARY = [
       ]},
     { type:"keypoints", title:"3제 처방 주의 (삭감 방어)",
       items:[
-        "선행 2제를 2~4개월 이상 + A1c≥7%(또는 FPG≥130·PP≥180) 확인 — 단계 근거",
+        "선행 2제를 2~4개월 이상 + A1c≥7% 확인 — 단계 근거 (공복·식후혈당 기준은 2제 진입에만 있음)",
         "★메트포민 기반 3제가 가장 안전 (대부분 짝 인정)",
         "에나보글리플로진은 MET하고만 2제 → 3제 들어가면 주의",
         "SU+메글리티나이드는 동일 인슐린분비촉진 → 실제 병용 안 함(중복)",
@@ -2509,9 +2754,9 @@ var LIBRARY = [
       ]},
     { type:"keypoints", title:"💉 GLP-1RA 포함 조합 — 급여 (★트루리시티)",
       items:[
-        "공통 선행조건: MET+SU 병용에도 A1c≥7% + (BMI≥25 또는 인슐린 불가)",
+        "공통 선행조건: MET+SU 병용으로 조절 불충분 + (BMI≥25 또는 인슐린 불가)",
         "★MET + SU + 둘라글루티드(트루리시티) = 급여 (BMI≥25) — 흔한 3제",
-        "MET + 둘라글루티드 = 급여 / 둘라글루티드 단독 = 급여(조건 충족)",
+        "MET + 둘라글루티드 = MET+SU+둘라 3제로 현저히 호전된 뒤 줄일 때 급여 / 둘라글루티드 단독은 인정 조합 아님",
         "기저인슐린 + 둘라글루티드(±MET) = 급여 (인슐린 병용)",
         "릭시세나티드: 단독·MET까지 급여 (솔리쿠아 복합제 성분)",
         "엑세나티드: ★BMI≥30, MET+SU+엑세나티드",
@@ -2520,10 +2765,10 @@ var LIBRARY = [
       ]},
     { type:"keypoints", title:"💉 인슐린 포함 조합 — 급여",
       items:[
-        "인슐린 단독 = 급여 (2형당뇨 진단기준 충족, 단계 무관)",
+        "인슐린 단독 = 초기 A1c≥9%, LADA·급성 합병증·장기 손상·수술·임신 등, 또는 경구제 병용에도 A1c≥7%일 때 급여",
         "★인슐린 + 경구제 2종까지 = 급여 (A1c≥7%). 예: 기저인슐린+MET+DPP4i",
         "단 경구 2제에서 비급여인 조합은 인슐린 병용도 불가",
-        "★병용 제외 성분: 이프라글리플로진·에나보글리플로진·로지글리타존 (인슐린 병용 급여X)",
+        "★병용 제외 성분: 에나보글리플로진·로지글리타존 (인슐린 병용 급여X)",
         "인슐린 + GLP-1RA: 기저인슐린+둘라글루티드 등 가능 (또는 복합제)",
         "복합제 솔리쿠아(글라진+릭시): 단독/MET 병용. 줄토피(데글루덱+리라): ★MET 병용 시만",
         "초과분(경구 3종↑)은 1종 100/100"
@@ -2896,11 +3141,11 @@ var LIBRARY = [
       ]},
     { type:"keypoints", title:"급여 기준 (일반원칙)",
       items:[
-        "인슐린 단독: 2형당뇨 진단기준 충족 시 인정 (경구 선행 단계 불필요)",
+        "인슐린 단독: 초기 A1c≥9%, LADA·급성 합병증·장기 손상·급성질환·수술·임신 등, 또는 경구제 병용에도 A1c≥7%",
         "인슐린+경구 병용: 인슐린 단독 또는 경구제에도 A1c≥7%",
         "경구제 2종까지 병용 인정 (경구 2제 비급여 조합은 불가)",
-        "★ 이프라글리플로진·로지글리타존은 인슐린 병용 급여 제외",
-        "에나보글리플로진도 인슐린 병용 불가(근거부족)"
+        "★ 로지글리타존은 인슐린 병용 급여 제외",
+        "에나보글리플로진은 인슐린 병용 급여 불인정 (고시 나-2)-나))"
       ]},
     { type:"cards", title:"인슐린+GLP-1 복합제",
       items:[
@@ -2940,7 +3185,7 @@ var LIBRARY = [
       ae:"비뇨생식기 감염, 혈량저하, ★정상혈당 DKA, 드물게 푸르니에괴저",
       contra:"반복 생식기감염, DKA 위험, eGFR 너무 낮으면 혈당효과 제한",
       feature:"★심신장 이익 — HF/CKD/ASCVD서 A1c 무관 우선. 수술·금식 시 중단(DKA)",
-      reimb:"★단독 급여 불가. MET 또는 SU와 2제부터. DPP4i와 2제는 비급여(복합제+MET 3제로). 심부전·신장은 비당뇨도 별도 급여(다파·엠파)",
+      reimb:"★단독은 2제요법 대상일 때만 인정(1종 투여 조항). MET 또는 SU와 2제부터. DPP4i와 2제는 비급여(복합제+MET 3제로). 심부전·신장은 비당뇨도 별도 급여(다파·엠파)",
       members:[
         { nm:"다파글리플로진", brand:"포시가",
           gfrSteps:[
@@ -3022,7 +3267,7 @@ var LIBRARY = [
       ae:"대체로 안전. 드물게 관절통, 췌장염, 수포성 유사천포창",
       contra:"중증 과민반응. (삭사글립틴은 심부전 입원↑ 주의)",
       feature:"안전·중립·내약성 좋음. 신기능별 용량조절(리나·테네리는 무관). 효과 중등도",
-      reimb:"★단독 급여 불가. MET/SU 등과 2제부터. ★SGLT2i와 2제는 비급여(복합제+MET 3제로만). MET+SGLT2i+DPP4i 3제 인정",
+      reimb:"★단독은 2제요법 대상일 때만 인정(1종 투여 조항). MET/SU 등과 2제부터. ★SGLT2i와 2제는 비급여(복합제+MET 3제로만). MET+SGLT2i+DPP4i 3제 인정",
       members:[
         { nm:"시타글립틴", brand:"자누비아",
           gfrSteps:[
@@ -3123,7 +3368,7 @@ var LIBRARY = [
       ae:"★체액저류·부종·체중증가, 심부전 악화, 골절↑(여성), 방광암 논란(피오)",
       contra:"★심부전(NYHA III~IV), 활동성 방광암, 중증 간장애",
       feature:"신배설 적어 CKD서 용량유지 가능. 단 부종·심부전 주의",
-      reimb:"★단독 급여 불가. MET/SU 등과 2제부터. MET+SGLT2i(에르투·에나보 제외)+TZD 3제 인정. 인슐린 병용은 로지글리타존 제외",
+      reimb:"★단독은 2제요법 대상일 때만 인정(1종 투여 조항). MET/SU 등과 2제부터. MET+SGLT2i(에르투·에나보 제외)+TZD 3제 인정. 인슐린 병용은 로지글리타존 제외",
       members:[
         { nm:"피오글리타존", brand:"액토스",
           gfrSteps:[
@@ -3145,7 +3390,7 @@ var LIBRARY = [
       ae:"저혈당(SU보다 짧음), 체중증가",
       contra:"중증 간장애. 레파글리니드+젬피브로질 병용 금기",
       feature:"매 식전 복용(식사 거르면 생략). 불규칙 식사 환자에 유용",
-      reimb:"★단독 급여 불가(SU 단독은 MET불가 시만). 병용으로. SU와는 병용 불가(동일 분비촉진)",
+      reimb:"★단독은 2제요법 대상일 때만 인정(1종 투여 조항). 병용으로. SU와는 병용 불가(동일 분비촉진)",
       members:[
         { nm:"레파글리니드", brand:"노보넘",
           gfrSteps:[
@@ -3174,7 +3419,7 @@ var LIBRARY = [
       ae:"방귀·복부팽만·설사(흔함, 순응도↓)",
       contra:"염증성 장질환, 아카보즈 eGFR<30 금지",
       feature:"식사 첫 술과 복용. 저혈당 시 반드시 포도당(설탕 X — 분해 안 됨)",
-      reimb:"★단독 급여 불가. MET/SU 등과 2제부터",
+      reimb:"★단독은 2제요법 대상일 때만 인정(1종 투여 조항). MET/SU 등과 2제부터",
       members:[
         { nm:"아카보즈", brand:"글루코바이",
           gfrSteps:[
@@ -3619,6 +3864,7 @@ var SIMFLOW = {
       hypercatabolic: !!sel.comorb.hypercatabolic,
       currentDrugs:curDrugs,
       drugs:curDrugs,
+      reimbMode:"maintain",   // 플로우의 약은 "현재 약물" — 추가분은 추가 옵션 카드에서 판정
       onACEiARB: !!sel.drug.acei_arb,
       onSGLT2i: !!sel.drug.sglt2i,
       hasHF: !!sel.comorb.hf,
@@ -3680,11 +3926,12 @@ var SIMFLOW = {
     } else {
       // 급여 판정
       var r = reimbEngine(inp);
+      var st = reimbStage(inp);
       r.perDrug.forEach(function(pd){
         var row = el("div","drugrow");
         row.appendChild(el("span","nm", drugLabel(pd.drug)));
-        var bc = pd.badge==="급여"?"ok":(pd.badge==="처방불가"?"block":"warn");
-        row.appendChild(el("span","badge "+bc, pd.badge));
+        var vb = stageBadge(pd, st);
+        row.appendChild(el("span","badge "+vb.tone, vb.label));
         if(pd.reason) row.appendChild(el("span","rs", pd.reason));
         cb.appendChild(row);
         // ★ 신기능 경고 (현재 처방 약물이 eGFR상 문제면)
@@ -3772,6 +4019,7 @@ var SIMFLOW = {
         cb.appendChild(el("div","line"+(d.severity==="hard"?" hot":""),
           '<span class="lic">'+ic+'</span><div>'+d.text+'</div>'));
       });
+      if(st) cb.appendChild(stageBox(st));
       // 임상 충돌
       var clin = clinicalEngine(inp);
       renderClinicalConflict(cb, inp, clin);
@@ -3797,12 +4045,15 @@ var SIMFLOW = {
       '<span class="lic">💡</span><div style="font-size:12px;color:var(--ink-faint)">최선 하나가 아니라, 급여·CKD·동반질환 고려한 <b>가능한 선택지</b>를 차등 제시. 비급여(100/100)는 비용 고려.</div>'));
     opts.forEach(function(o, i){
       var box = el("div","addon"+(o.blocked?" blocked":""));
-      var bc = o.badge==="급여"?"ok":(o.badge==="처방불가"?"block":"warn");
+      var ast = o.badge==="급여" ? addonStage(inp, o.drug) : null;
+      var vb = stageBadge(o, ast);
+      if(ast && ast.status!=="met") o.why = o.why.filter(function(w){return w!=="급여";});
       var rank = o.blocked ? "✕" : (i+1);
       box.innerHTML =
         '<div class="ah"><span class="arank">'+rank+'</span>'+
         '<span class="anm">'+o.name+'</span>'+
-        '<span class="badge '+bc+'">'+o.badge+'</span></div>'+
+        '<span class="badge '+vb.tone+'">'+vb.label+'</span></div>'+
+        (ast?'<div class="anote">'+REIMB_STAGE.status[ast.status].head+' — '+ast.why+(ast.need.length?' (확인: '+ast.need.join(', ')+')':'')+'</div>':(o.reimbReason?'<div class="anote">'+o.reimbReason+'</div>':''))+
         (o.why.length?'<div class="awhy">'+o.why.join(' · ')+'</div>':'')+
         '<div class="anote">'+o.note+'</div>'+
         o.cautions.map(function(c){return '<div class="acaut">⚠ '+c+'</div>';}).join('');
@@ -3820,10 +4071,19 @@ var SIMFLOW = {
     else if(cls==="tzd") cand={class:"tzd",member:"pioglitazone"};
     else if(cls==="insulin") cand={class:"insulin",member:"basal"};
     else if(cls==="sglt2i") cand={class:"sglt2i",member:"dapa"};
+    else if(cls==="glp1ra") cand={class:"glp1ra",member:"dulaglutide"};
     else cand={class:cls};
-    var r = reimbEngine({drugs:base.concat([cand])});
+    var r = reimbEngine({drugs:base.concat([cand]), bmi:num("bmi")});
     var added = r.perDrug[r.perDrug.length-1];
     return {badge:added.badge, reason:added.reason};
+  }
+  // 추가 옵션의 단계 판정: 현재 약이 곧 직전 치료. 기간은 화면에 없어 확인 항목으로 남는다
+  function addonStage(inp, cls){
+    var cand = {class:cls};
+    if(cls==="insulin") cand.member="basal";
+    if(cls==="sglt2i") cand.member="dapa";
+    if(cls==="glp1ra") cand.member="dulaglutide";
+    return reimbStage({drugs:inp.drugs.concat([cand]), reimbMode:"add", prior:reimbPriorOf(inp.drugs), a1c:inp.a1c, bmi:inp.bmi});
   }
 
   // 신기능 판정 어댑터 (addOnOptions·처방행용)
@@ -4131,8 +4391,12 @@ function switchTab(t){
     {id:"agi",        label:"α-GI"},
     {id:"glp1ra",     label:"GLP-1RA"},
     {id:"insulin",    label:"인슐린"},
-    {id:"ins_glp1",   label:"인슐린+GLP-1RA 복합제"}
+    {id:"xultophy",   label:"줄토피", combo:"degludec+liraglutide"},
+    {id:"soliqua",    label:"솔리쿠아", combo:"glargine+lixisenatide"}
   ];
+  var EVAL_COMBO = {};
+  EVAL_DRUGS.forEach(function(d){ if(d.combo) EVAL_COMBO[d.id] = d.combo; });
+  var EVAL_SGLT2I = [["dapa","다파"],["empa","엠파"],["ertu","에르투"],["ipra","이프라"],["enavo","에나보"]];
 
   function openEvaluator(){
     var d = $("libDetail");
@@ -4146,7 +4410,7 @@ function switchTab(t){
 
     // 안내
     d.appendChild(el("div","eval-intro",
-      '쓰고 있는(또는 검토 중인) 약제를 모두 선택하세요. BMI는 GLP-1RA 급여 판정에 쓰입니다.'));
+      '약제를 모두 선택하고 처방 상황을 입력하세요. 조합 인정 여부와 단계 조건을 따로 판정합니다.'));
 
     // 약제 칩
     var chipWrap = el("div","eval-chips");
@@ -4163,16 +4427,45 @@ function switchTab(t){
     });
     d.appendChild(chipWrap);
 
-    // BMI 입력 (GLP-1RA용)
-    var bmiRow = el("div","eval-bmi");
-    bmiRow.innerHTML = '<label>BMI</label>';
-    var bmiInput = el("input","eval-bmi-in");
-    bmiInput.type="number"; bmiInput.id="evalBmi"; bmiInput.placeholder="예: 27";
-    bmiInput.value = evalSel._bmi || "";
-    bmiInput.oninput = function(){ evalSel._bmi = this.value; renderEvalResult(); };
-    bmiRow.appendChild(bmiInput);
-    bmiRow.appendChild(el("span","eval-bmi-note","GLP-1RA는 BMI≥25 급여"));
-    d.appendChild(bmiRow);
+    function chipRow(label, items, cur, pick){
+      d.appendChild(el("div","eval-lab",label));
+      var w = el("div","eval-chips");
+      items.forEach(function(it){
+        var b = el("button","echip"+(cur(it[0])?" on":"")); b.type="button"; b.textContent=it[1];
+        b.setAttribute("aria-pressed", cur(it[0])?"true":"false");
+        b.onclick=function(){ pick(it[0]); renderEvaluator(); };
+        w.appendChild(b);
+      });
+      d.appendChild(w);
+    }
+    if(evalSel.sglt2i)
+      chipRow("SGLT2i 성분", EVAL_SGLT2I, function(v){return (evalSel._sglt||"dapa")===v;}, function(v){evalSel._sglt=v;});
+    chipRow("처방 상황", [["add","새로 추가"],["maintain","이미 유지 중"]],
+      function(v){return (evalSel._mode||"add")===v;}, function(v){evalSel._mode=v;});
+
+    var g = el("div","eval-grid");
+    function num2(key,label,ph){
+      var l = el("label",null,label), x = el("input");
+      x.type="number"; x.step="0.1"; x.inputMode="decimal"; x.placeholder=ph; x.value=evalSel[key]||"";
+      x.oninput=function(){ evalSel[key]=this.value; renderEvalResult(); };
+      l.appendChild(x); g.appendChild(l);
+    }
+    function pickList(key,label,opts,wide){
+      var l = el("label",wide?"wide":null,label), x = el("select");
+      [["","선택"]].concat(opts).forEach(function(o){ var t=el("option",null,o[1]); t.value=o[0]; x.appendChild(t); });
+      x.value=evalSel[key]||"";
+      x.onchange=function(){ evalSel[key]=this.value; renderEvalResult(); };
+      l.appendChild(x); g.appendChild(l);
+    }
+    if((evalSel._mode||"add")==="add"){
+      pickList("_prior","직전 치료",REIMB_STAGE.priors.map(function(p){return [p.id,p.label];}),true);
+      pickList("_months","직전 요법 기간",[["0",REIMB_STAGE.minMonths+"개월 미만"],[String(REIMB_STAGE.minMonths),REIMB_STAGE.minMonths+"개월 이상"]]);
+      num2("_a1c","A1c (%)","7.5"); num2("_fpg","공복혈당","130"); num2("_ppg","식후혈당","180");
+    }
+    num2("_bmi","BMI (GLP-1RA)","27");
+    d.appendChild(g);
+    chipRow("해당 사항", [["_metx","MET 금기·부작용"],["_insx","인슐린 불가"]],
+      function(v){return !!evalSel[v];}, function(v){evalSel[v]=!evalSel[v];});
 
     // 결과 영역
     var res = el("div"); res.id="evalResult";
@@ -4194,7 +4487,7 @@ function switchTab(t){
     if(!res) return;
     res.innerHTML = "";
 
-    var classes = Object.keys(evalSel).filter(function(k){return k!=="_bmi" && evalSel[k];});
+    var classes = Object.keys(evalSel).filter(function(k){return k.charAt(0)!=="_" && evalSel[k];});
     if(classes.length===0){
       res.appendChild(el("div","eval-empty","약제를 선택하면 급여·장단점이 여기 나옵니다."));
       return;
@@ -4203,15 +4496,18 @@ function switchTab(t){
     // currentDrugs 구성 (성분 기본값)
     var drugs = classes.map(function(c){
       if(c==="insulin") return {class:"insulin",member:"basal"};
-      if(c==="sglt2i") return {class:"sglt2i",member:"dapa"};
+      if(c==="sglt2i") return {class:"sglt2i",member:evalSel._sglt||"dapa"};
       if(c==="glp1ra") return {class:"glp1ra",member:"dulaglutide"};
-      if(c==="ins_glp1") return {class:"insulin",member:"degludec+liraglutide",isCombo:true};
+      if(EVAL_COMBO[c]) return {class:"insulin",member:EVAL_COMBO[c],isCombo:true};
       return {class:c};
     });
     var bmi = parseFloat(evalSel._bmi)||null;
 
     // ── 급여 판정 ──
-    var r = reimbEngine({drugs:drugs, bmi:bmi});
+    var nv = function(k){ var v=parseFloat(evalSel[k]); return isNaN(v)?null:v; };
+    var inp = { drugs:drugs, bmi:bmi, reimbMode:evalSel._mode||"add", prior:evalSel._prior||null, priorMonths:nv("_months"),
+      a1c:nv("_a1c"), fpg:nv("_fpg"), ppg:nv("_ppg"), metContra:!!evalSel._metx, insulinImpossible:!!evalSel._insx };
+    var r = reimbEngine(inp), st = reimbStage(inp);
     var box = el("div","eval-box");
     box.appendChild(el("div","eval-h pay","💰 급여 판정"));
 
@@ -4219,10 +4515,10 @@ function switchTab(t){
     r.perDrug.forEach(function(pd){
       var row = el("div","eval-drugrow");
       var nm = comboDrugKo(pd.drug);
-      var bc = pd.badge==="급여"?"ok":(pd.badge==="처방불가"?"block":"warn");
+      var vb = stageBadge(pd, st);
       if(pd.badge==="급여")payCount++; else if(pd.badge==="처방불가")blockCount++; else overageCount++;
       row.appendChild(el("span","ed-nm",nm));
-      row.appendChild(el("span","ed-badge "+bc,pd.badge));
+      row.appendChild(el("span","ed-badge "+vb.tone,vb.label));
       if(pd.reason) row.appendChild(el("span","ed-rs",pd.reason));
       box.appendChild(row);
     });
@@ -4230,9 +4526,12 @@ function switchTab(t){
     // 요약 한 줄
     var summary = "";
     if(blockCount>0) summary = "⛔ 처방불가 약 포함 — 조합 재구성 필요";
-    else if(overageCount>0) summary = "⚠️ "+overageCount+"종은 100/100(전액본인부담). 나머지 급여";
-    else summary = "✅ 전부 급여 가능";
-    box.appendChild(el("div","eval-summary"+(blockCount?" block":(overageCount?" warn":" ok")),summary));
+    else if(overageCount>0) summary = "⚠️ "+overageCount+"종은 100/100(전액본인부담). 나머지는 아래 단계 조건에 따름";
+    if(summary) box.appendChild(el("div","eval-summary"+(blockCount?" block":(overageCount?" warn":" ok")),summary));
+    if(st) box.appendChild(stageBox(st));
+    var fixed = COMBO_PRODUCTS.twoComponent["sglt2i+dpp4i"];
+    if(evalSel.sglt2i && evalSel.dpp4i && !evalSel.metformin)
+      box.appendChild(el("div","eval-note","SGLT2i+DPP4i 복합제: "+fixed.note));
 
     // ★성분 수 계산 — 고유 약물종류 기준 (인슐린은 여러 개여도 1성분, 복합제는 인슐린+GLP1로 분해)
     var compSet2 = {};
@@ -4257,7 +4556,7 @@ function switchTab(t){
     // 복합제(ins_glp1)는 insulin+glp1ra로 풀어서 인사이트 매칭
     var ciClasses = [];
     classes.forEach(function(c){
-      if(c==="ins_glp1"){ ciClasses.push("insulin"); ciClasses.push("glp1ra"); }
+      if(EVAL_COMBO[c]){ ciClasses.push("insulin"); ciClasses.push("glp1ra"); }
       else ciClasses.push(c);
     });
     var ci = comboInsight(ciClasses);
@@ -4276,7 +4575,7 @@ function switchTab(t){
     // 복합제는 인슐린·GLP1 둘 다 표시
     var pcClasses = [];
     classes.forEach(function(c){
-      if(c==="ins_glp1"){ pcClasses.push("insulin"); pcClasses.push("glp1ra"); }
+      if(EVAL_COMBO[c]){ pcClasses.push("insulin"); pcClasses.push("glp1ra"); }
       else pcClasses.push(c);
     });
     // 중복 제거
@@ -4298,8 +4597,7 @@ function switchTab(t){
       meglitinide:"메글리티나이드",agi:"α-GI",glp1ra:"GLP-1RA",insulin:"인슐린"})[c]||c;
   }
   function comboDrugKo(d){
-    if(d.member==="degludec+liraglutide" || d.member==="glargine+lixisenatide")
-      return "인슐린+GLP-1RA 복합제 (줄토피·솔리쿠아)";
+    if(INSULIN_GLP1_COMBO[d.member]) return INSULIN_GLP1_COMBO[d.member].name;
     if(d.member==="dulaglutide") return "GLP-1RA";
     if(d.class==="insulin") return "인슐린";
     return drugClassKo(d.class);
